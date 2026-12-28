@@ -409,7 +409,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
   .usage-pill{display:none}
 }
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0f1a"><meta name="mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon.svg"></head>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0f1a"><meta name="mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
 <div class="app">
   <!-- ===== Barra lateral ===== -->
@@ -1348,7 +1348,7 @@ function extractProjectCode(text){
   }
   if(!best){
     var start=raw.search(/<!doctype html|<html[\s>]/i);
-    var end=raw.toLowerCase().lastIndexOf("</html>");
+    var end=raw.toLowerCase().lastIndexOf("<\/html>");
     if(start>=0&&end>start)best=raw.slice(start,end+7).trim();
   }
   return best;
@@ -1479,22 +1479,29 @@ function setCreatorMode(on){
     ? "Descreve o app/jogo ou a mudança no projeto…"
     : "Mensagem…";
 }
-/* joguinho de exemplo embutido: prova a prévia mesmo sem cérebro */
+/* joguinho de exemplo embutido: prova a prévia mesmo sem cérebro.
+   ATENÇÃO (exportação p/ GitHub/APK): as tags estruturais abaixo vão
+   ESCAPADAS de propósito (\x3c e <\/...>) pra nenhum literal de fechamento
+   de body/html/head/script existir dentro do script. Sem isso, quem exporta
+   e injeta botão/service worker substituindo o primeiro fechamento de body
+   parte este script ao meio e vaza o código como texto na tela (bug do
+   vídeo de 28/12/2026). Não "corrigir" os escapes. Quem injeta no export
+   deve mirar o ÚLTIMO fechamento do arquivo, nunca o primeiro. */
 var EXAMPLE_GAME=[
 "<!doctype html>",
-'<html lang="pt-BR"><head><meta charset="utf-8">',
+'\x3chtml lang="pt-BR">\x3chead><meta charset="utf-8">',
 '<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">',
-"<title>Pega as Estrelas</title>",
+"<title>Pega as Estrelas<\/title>",
 "<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0b0f1e;color:#eef2ff;text-align:center}",
 "h1{font-size:24px;margin:14px 0 2px}p{color:#a5b1c9;margin:4px 12px}",
 "#hud{display:flex;gap:18px;justify-content:center;font-weight:800;font-size:18px;margin:8px}",
 "canvas{background:radial-gradient(circle at 50% 20%,#1c2b4d,#070a12);border:2px solid #334;border-radius:16px;touch-action:none;max-width:94vw}",
-"button{min-height:52px;padding:10px 26px;border:0;border-radius:14px;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(135deg,#22d3ee,#8b5cf6);margin:12px}</style></head><body>",
+"button{min-height:52px;padding:10px 26px;border:0;border-radius:14px;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(135deg,#22d3ee,#8b5cf6);margin:12px}<\/style><\/head>\x3cbody>",
 "<h1>⭐ Pega as Estrelas</h1><p>Arrasta o dedo (ou o mouse) pra mover a cesta. Pega as estrelas, foge das bombas!</p>",
 '<div id="hud"><span>Pontos: <b id="pts">0</b></span><span>Tempo: <b id="tmp">30</b>s</span><span>Recorde: <b id="rec">0</b></span></div>',
 '<canvas id="cv" width="360" height="330"></canvas><br>',
 '<button id="btn">▶ Jogar</button>',
-"<script>",
+"\x3cscript>",
 "var cv=document.getElementById('cv'),x=cv.getContext('2d');",
 "var cesta=160,itens=[],pts=0,tempo=30,rec=0,jogando=false,ultimo=0,spawn=0;",
 "function desenha(){x.clearRect(0,0,360,330);",
@@ -1523,7 +1530,7 @@ var EXAMPLE_GAME=[
 " pts=0;tempo=30;itens=[];jogando=true;ultimo=performance.now();spawn=0;",
 " this.textContent='Jogando…';requestAnimationFrame(passo);};",
 "desenha();",
-"<\/script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script><button id="neo-install" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:9999;background:linear-gradient(90deg,#22d3ee,#8b5cf6);color:#fff;border:0;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.45)">⬇ Instalar o Neo no celular</button><script>(function(){var p=null,b=document.getElementById("neo-install");window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();p=e;b.style.display="block"});b.onclick=function(){if(p){p.prompt();p.userChoice.then(function(){b.style.display="none";p=null})}};window.addEventListener("appinstalled",function(){b.style.display="none"})})()</script></body></html>"
+"<\/script><\/body><\/html>"
 ].join("\n");
 function seedExampleProject(){
   var existing=null;
@@ -3855,5 +3862,5 @@ persistConfig();
 renderAll();
 })();
 </script>
-</body>
+<button id="neo-install" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:9999;background:linear-gradient(90deg,#22d3ee,#8b5cf6);color:#fff;border:0;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.45)">⬇ Instalar o Neo no celular</button><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}(function(){var p=null,b=document.getElementById("neo-install");window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();p=e;b.style.display="block"});b.onclick=function(){if(p){p.prompt();p.userChoice.then(function(){b.style.display="none";p=null})}};window.addEventListener("appinstalled",function(){b.style.display="none"})})()</script></body>
 </html>
