@@ -1,0 +1,38 @@
+name: Gerar APK do Neo
+on:
+  workflow_dispatch:
+  push:
+    paths: ['android-src.zip']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Descompactar projeto Android
+        run: mkdir -p android && unzip -o android-src.zip -d android
+      - name: Gerar APK
+        working-directory: android
+        run: gradle assembleRelease --no-daemon
+      - name: Assinar APK
+        run: |
+          APK=$(find android/app/build/outputs/apk/release -name '*.apk' | head -1)
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)
+          keytool -genkeypair -keystore /tmp/neo.keystore -storepass android -keypass android -alias neo -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Neo'
+          $BT/apksigner sign --ks /tmp/neo.keystore --ks-pass pass:android --key-pass pass:android --out neo.apk $APK
+          ls -la neo.apk
+      - name: Publicar APK na release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk
+          name: Neo para Android (APK)
+          body: Baixe o neo.apk e instale no celular (permita instalar de fontes desconhecidas se o Android pedir).
+          files: neo.apk
