@@ -1523,7 +1523,7 @@ var EXAMPLE_GAME=[
 " pts=0;tempo=30;itens=[];jogando=true;ultimo=performance.now();spawn=0;",
 " this.textContent='Jogando…';requestAnimationFrame(passo);};",
 "desenha();",
-"<\/script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script></body></html>"
+"<\/script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script><button id="neo-install" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:9999;background:linear-gradient(90deg,#22d3ee,#8b5cf6);color:#fff;border:0;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.45)">⬇ Instalar o Neo no celular</button><script>(function(){var p=null,b=document.getElementById("neo-install");window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();p=e;b.style.display="block"});b.onclick=function(){if(p){p.prompt();p.userChoice.then(function(){b.style.display="none";p=null})}};window.addEventListener("appinstalled",function(){b.style.display="none"})})()</script></body></html>"
 ].join("\n");
 function seedExampleProject(){
   var existing=null;
