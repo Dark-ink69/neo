@@ -14,9 +14,14 @@
    NEO — agente de IA pessoal, um arquivo só, sem servidor.
    Cérebro padrão: cadeia grátis sem chave (FLM → LLM7 →
    APIsFreeLLM → Pollinations), cai pro próximo sozinha se um limitar, responde
-   direto ao abrir. Chave do Gemini é OPCIONAL (turbo + foto),
+   direto ao abrir. Chave do Gemini é OPCIONAL (turbo),
    guardada só no aparelho. Nenhuma chave embutida no código.
-   Funções: visão (foto), voz (falar/ouvir), memória, prompts
+   Imagens sem chave: FAZER (Pollinations image, testado),
+   LER foto (cadeia de visão grátis LLM7/GrexLabs/FreeAPI +
+   leitura local de cores/texto se nenhum responder) e
+   EDITAR (efeitos locais no aparelho via canvas; pedido
+   semântico vira versão nova inspirada, dito honestamente).
+   Funções: voz (falar/ouvir), memória, prompts
    prontos, streaming, regenerar/editar, busca, exportar.
    Criador: app/jogo/site em HTML completo testável aqui
    (prévia isolada), projetos guardados e editáveis no chat.
@@ -224,6 +229,19 @@ h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0}
 .bubble a{color:var(--accent);font-weight:600}
 .bubble blockquote{margin:10px 0;padding:2px 0 2px 14px;border-left:3px solid var(--accent2);color:var(--muted)}
 .msg-img{display:block;max-width:min(100%,340px);border-radius:14px;margin-bottom:9px;border:1px solid var(--line)}
+.gen-img{display:block;width:min(100%,520px);border-radius:16px;margin:4px 0 10px;border:1px solid var(--line);background:var(--panel2)}
+.img-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.edit-compare{display:flex;gap:10px;align-items:flex-end;margin:4px 0 10px;flex-wrap:wrap}
+.edit-compare figure{margin:0}
+.edit-compare figcaption{font-size:11.5px;color:var(--faint);font-weight:700;margin-top:4px;text-align:center}
+.edit-before{width:104px;max-width:32vw;border-radius:12px;border:1px solid var(--line);display:block;opacity:.92}
+.edit-after{width:min(100%,440px);border-radius:16px;border:1px solid var(--user-line);display:block;background:var(--panel2)}
+.img-loading{width:min(100%,520px);aspect-ratio:1;border-radius:16px;border:1px solid var(--line);
+  display:grid;place-items:center;text-align:center;padding:20px;color:var(--muted);font-weight:700;
+  background:linear-gradient(120deg,var(--panel),var(--panel2),var(--panel));background-size:200% 100%;
+  animation:img-shimmer 1.6s ease-in-out infinite;margin:4px 0 10px}
+@keyframes img-shimmer{0%{background-position:0 0}100%{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.img-loading{animation:none}}
 .msg-meta{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap;align-items:center}
 .meta-btn{min-height:34px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);
   background:transparent;color:var(--muted);font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
@@ -522,9 +540,10 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
     <div class="steps">
       <h3>Turbinar com tua chave (opcional)</h3>
       <p style="color:var(--muted);font-size:14px;margin:0 0 10px">
-        O Neo <b style="color:var(--text)">já funciona sem chave nenhuma</b>, no modo grátis.
-        A chave do Gemini é só um turbo pra quem quiser: respostas melhores,
-        mais estáveis e <b style="color:var(--text)">análise de foto</b>.
+        O Neo <b style="color:var(--text)">já funciona sem chave nenhuma</b>, no modo grátis —
+        inclusive <b style="color:var(--text)">fazer, ler e editar imagens</b>.
+        A chave do Gemini é só um turbo pra quem quiser: respostas e leitura de foto
+        melhores e mais estáveis (sem depender do limite dos serviços grátis).
         Não sabe mexer nisso? Ignora esta parte e conversa normal.</p>
       <ol>
         <li>Abre o <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio → API keys</a> e entra com tua conta Google.</li>
@@ -760,8 +779,17 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
       sem erro na tua cara — só avisa se todos falharem ao mesmo tempo.
       ⚠️ Por serem serviços de terceiros, não manda senha nem dado sensível no modo grátis.
       Quem quiser pode <b>turbinar com a própria chave grátis do Gemini</b> na Configuração:
-      respostas melhores, mais estáveis e com <b>análise de foto</b>. A chave é opcional,
+      respostas e leitura de foto melhores e mais estáveis. A chave é opcional,
       fica só no aparelho e nunca entra no código.</p>
+    <p class="body">Ele <b>faz, lê e edita imagens sem chave</b>: pede <b>“desenha um…”</b> e ele gera a imagem
+      de verdade (Pollinations, grátis), com <b>baixar</b> e <b>outra variação</b> — o pedido da imagem
+      vai pra esse serviço, e o limite grátis costuma ser 1 imagem a cada ~45s por rede.
+      Foto anexada ele <b>lê</b> por serviços de visão grátis em cadeia (a foto vai pro serviço que responder;
+      com chave do Gemini, vai pro Google); se nenhum responder, ele lê cores/luz/texto <b>no aparelho</b>
+      e avisa o limite, sem fingir que viu. <b>Editar</b> com efeito (desenho, preto e branco, moldura,
+      fundo desfocado, texto, girar…) é <b>direto na tua foto, aqui no aparelho</b>, com antes/depois.
+      Pedido tipo “muda o fundo pra praia” vira uma <b>versão nova inspirada</b> na foto — ele avisa,
+      porque o gerador grátis não edita a foto original e tua foto não vai pra hospedagem pública.</p>
     <p class="body">Ele conversa como parceiro direto — responde o que foi perguntado, usa o contexto
       e <b>não fica repetindo resposta</b>: se sair igual à anterior, ele descarta, troca de cérebro
       e de abordagem, e tenta de novo sozinho, sem tu ver a repetida.
@@ -773,7 +801,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
       e só afirma artista ou ano que a fonte <b>confirma</b>: sem confirmação ele diz que não achou,
       em vez de inventar um MC qualquer. E se tu corrigir ele, a correção vira fato prioritário.
       Ele também <b>aprende sozinho</b>: fatos novos sobre ti e teus projetos vão pra memória
-      (dá pra ver e apagar). E ainda <b>analisa fotos</b>, <b>escuta tua voz</b>,
+      (dá pra ver e apagar). E ainda <b>escuta tua voz</b>,
       <b>responde falando</b>, tem <b>prompts prontos</b>,
       resposta em tempo real, regenerar/editar mensagem, busca nas conversas e exportação.</p>
     <p class="body">Ele também é <b>IA especializada em código</b>: pede
@@ -785,7 +813,8 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
       no chat <b>edita o mesmo projeto</b> em vez de começar do zero.</p>
     <p class="body">E tem <b>Conexões</b>, igual conector de IA grande: prontas e grátis
       sem chave — <b>busca web, Wikipedia, música, clima (Open-Meteo),
-      câmbio (Frankfurter/BCE) e notícias (G1 via RSS público)</b> — cada uma com
+      câmbio (Frankfurter/BCE), notícias (G1 via RSS público), fazer imagem
+      (Pollinations) e ler foto (visão grátis)</b> — cada uma com
       liga/desliga, e o Neo chama sozinho quando a pergunta pede.
       Na <b>conexão personalizada</b> tu cadastra <b>tua própria API</b>
       (nome, URL, método GET/POST, chave opcional e o que ela faz):
@@ -802,7 +831,10 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
       escolhido (serviço grátis da cadeia, ou Google com a chave) a mensagem, o histórico recente
       da conversa (até 24 mensagens) e as notas de memória. Na pesquisa, o termo buscado vai pras instâncias públicas do SearXNG
       (searxng.world e reservas, que repassam a busca pros buscadores que elas consultam),
-      pra Wikipedia/DuckDuckGo, em pergunta de música pras fontes de música, e nas conexões de clima/câmbio pros serviços delas (Open-Meteo, Frankfurter). Notícias são a exceção: o feed RSS público do G1/BBC é lido pelo intermediário rss2json (api.rss2json.com), que recebe só o endereço do feed — não tua pergunta nem teus dados. Numa conexão personalizada, tua pergunta (e a chave dela, se tiver) vai só pra URL que tu cadastrou. Projetos criados e conexões ficam guardados no aparelho; a prévia roda isolada, sem acesso a conversas, memória ou chaves. Fora as notícias, tudo sai direto do aparelho, sem intermediário. Por isso: nada de senha, código ou dado sensível no modo grátis.</p>
+      pra Wikipedia/DuckDuckGo, em pergunta de música pras fontes de música, e nas conexões de clima/câmbio pros serviços delas (Open-Meteo, Frankfurter).
+      Pedido de imagem vai pro Pollinations (image.pollinations.ai); foto anexada pra leitura vai pro serviço de visão grátis que responder
+      (LLM7, GrexLabs ou FreeAPI) ou pro Google com a chave — edição com efeito é local, no aparelho, e a foto não sai daqui.
+      Notícias são a exceção: o feed RSS público do G1/BBC é lido pelo intermediário rss2json (api.rss2json.com), que recebe só o endereço do feed — não tua pergunta nem teus dados. Numa conexão personalizada, tua pergunta (e a chave dela, se tiver) vai só pra URL que tu cadastrou. Projetos criados e conexões ficam guardados no aparelho; a prévia roda isolada, sem acesso a conversas, memória ou chaves. Fora as notícias, tudo sai direto do aparelho, sem intermediário. Por isso: nada de senha, código ou dado sensível no modo grátis.</p>
     <div class="readme" id="readmeBox"></div>
     <div class="sheet-actions">
       <button class="btn" id="copyReadmeBtn" type="button">Copiar README</button>
@@ -865,7 +897,8 @@ var SUGGESTIONS=[
   {t:"Criar um personagem",d:"Nome, visual, poderes e história",p:"Cria um personagem original comigo do zero: nome, aparência, personalidade, poderes/habilidades, fraqueza e um gancho de história. Pergunta meu estilo antes de fechar os detalhes."},
   {t:"Plano de 14 dias",d:"Aprender qualquer coisa com rotina",p:"Monta um plano de 14 dias pra eu aprender [assunto], com uma tarefa concreta por dia, cabendo em 30 minutos por dia no celular."},
   {t:"Pesquisar pra mim",d:"Ele busca na web e cita a fonte",p:"Pesquisa pra mim: quem ganhou a Copa do Mundo de 2022 e como foi a final?"},
-  {t:"Analisar uma foto",d:"Anexa uma imagem no botão de foto",p:"Vou te mandar uma foto. Analisa ela em detalhes: o que aparece, o que chama atenção e o que dá pra melhorar ou aprender com ela."},
+  {t:"🎨 Fazer uma imagem",d:"Desenha do zero, grátis e sem chave",p:"Desenha pra mim: [descreve a imagem — ex.: um gato robô fofo acenando, ilustração colorida]."},
+  {t:"📷 Ler / editar uma foto",d:"Anexa no botão de foto e pede",p:"Vou te mandar uma foto. Analisa ela em detalhes: o que aparece, o que chama atenção e o que dá pra melhorar ou aprender com ela."},
 ];
 
 var PROMPT_LIBRARY=[
@@ -874,6 +907,12 @@ var PROMPT_LIBRARY=[
     {t:"App / ferramenta pronta",d:"Usável na hora e baixável",p:"Cria um aplicativo de [o que o app faz — ex.: lista de compras com total, calculadora de notas, controle de gastos]. Código completo funcionando, bonito no celular, com tudo clicável e funcionando de verdade."},
     {t:"Site / página",d:"Uma página completa num arquivo só",p:"Cria um site de [tema — ex.: página do meu canal, portfólio, página do meu jogo] num arquivo só: visual caprichado, seções, botões funcionando e responsivo pro celular."},
     {t:"Melhorar meu projeto",d:"Continua editando o que já existe",p:"Melhora meu projeto atual: [o que mudar — ex.: deixa mais rápido, adiciona uma fase, troca as cores pra roxo e preto]. Entrega o código completo atualizado, sem quebrar o que já funciona."}
+  ]},
+  {cat:"🎨 Imagens — fazer, ler e editar (grátis, sem chave)",items:[
+    {t:"Desenhar uma imagem",d:"Do zero, com baixar e variação",p:"Desenha pra mim: [descreve a imagem — ex.: um dragão bebê dormindo numa biblioteca, estilo anime]."},
+    {t:"Papel de parede pro celular",d:"Vertical, pronto pra tela inicial",p:"Gera um papel de parede pro celular: [tema — ex.: cidade cyberpunk à noite, neon roxo e azul]."},
+    {t:"Ler minha foto",d:"Anexa a foto junto da mensagem",p:"Analisa esta foto em detalhes: o que aparece, cores, texto que der pra ler e o que chama atenção."},
+    {t:"Editar minha foto",d:"Anexa a foto e pede o efeito",p:"Edita esta foto: [efeito — ex.: deixa em desenho, preto e branco, coloca moldura, fundo desfocado, escreve “meu texto”]."}
   ]},
   {cat:"Jogos e criação",items:[
     {t:"Ideia de jogo completa",d:"Conceito, loop de gameplay e escopo realista",p:"Cria uma ideia de jogo completa no gênero [gênero]: conceito em 1 frase, loop principal de gameplay, 4 mecânicas, progressão, visual e um escopo realista pra uma pessoa só fazer no celular."},
@@ -916,7 +955,7 @@ var config=Object.assign({
   apiKey:"",model:"gemini-2.5-flash",agentName:"Neo",preset:"parceiro",
   system:PRESETS.parceiro.system,temperature:0.9,
   theme:"dark",streaming:true,autoVoice:false,useMemory:true,research:true,autoLearn:true,behaviorV2:true,
-  connectors:{web:true,wiki:true,music:true,weather:true,fx:true,news:true}
+  connectors:{web:true,wiki:true,music:true,weather:true,fx:true,news:true,imggen:true,vision:true}
 },loadJSON(LS_CONFIG,oldConfig||{}));
 if(!config.agentName||config.agentName==="Gunko")config.agentName="Neo";
 if(config.system)config.system=config.system.replace(/Gunko/g,"Neo");
@@ -958,7 +997,7 @@ function persistChats(){
     /* estourou o espaço (imagens): tenta sem as imagens antigas */
     var slim=chats.map(function(c){
       return {id:c.id,title:c.title,createdAt:c.createdAt,messages:c.messages.map(function(m){
-        var copy=Object.assign({},m);delete copy.image;return copy;
+        var copy=Object.assign({},m);delete copy.image;delete copy.editedImage;delete copy.beforeImage;return copy;
       })};
     });
     saveJSON(LS_CHATS,slim);
@@ -1091,8 +1130,8 @@ function refreshChrome(){
       ? "Pesquisa desligada (globo). "
       : "Pergunta factual? O Neo pesquisa na web e cita as fontes. ")
     +(hasKey()
-      ? "Turbinado com tua chave: foto, voz e memória."
-      : "Sem chave nenhuma; se um cérebro grátis limitar, ele troca sozinho.");
+      ? "Turbinado com tua chave. “Desenha um…” faz imagem; anexa foto pra ler/editar."
+      : "Sem chave: “desenha um…” faz imagem e foto anexada ele lê/edita.");
   var rb=$("researchBtn");
   if(rb){
     var on=config.research!==false;
@@ -1148,12 +1187,12 @@ function welcomeHTML(){
     +'<h1>E aí, eu sou o <em>'+name+'</em>.</h1>'
     +'<p>Teu agente de IA pessoal — e eu <b style="color:var(--text)">já venho pronto</b>: '
     +'é só mandar mensagem aqui embaixo, <b style="color:var(--text)">sem chave, sem cadastro, sem configurar nada</b>. '
-    +'Converso, <b style="color:var(--text)">programo apps e jogos completos</b> que tu testa aqui dentro, <b style="color:var(--text)">pesquiso na web</b> e uso <b style="color:var(--text)">conexões</b> (clima, câmbio, notícias, música e até tua API), escuto tua voz, respondo falando e <b style="color:var(--text)">aprendo contigo</b>.</p>'
+    +'Converso, <b style="color:var(--text)">faço, leio e edito imagens</b>, <b style="color:var(--text)">programo apps e jogos completos</b> que tu testa aqui dentro, <b style="color:var(--text)">pesquiso na web</b> e uso <b style="color:var(--text)">conexões</b> (clima, câmbio, notícias, música e até tua API), escuto tua voz, respondo falando e <b style="color:var(--text)">aprendo contigo</b>.</p>'
     +'<p style="font-size:13.5px">'
     +(hasKey()
-      ? 'Turbo ligado com tua chave do Gemini: respostas melhores, sem espera e com análise de foto.'
+      ? 'Turbo ligado com tua chave do Gemini: respostas e leitura de foto melhores e mais estáveis.'
       : 'Tô no <b style="color:var(--text)">modo grátis automático</b>: se um serviço limitar na tua rede, eu troco pro próximo sozinho. '
-        +'Foto é do turbo opcional da Configuração — só pra quem quiser.')
+        +'Pede <b style="color:var(--text)">“desenha um…”</b> pra eu fazer imagem, ou anexa uma foto no botão de imagem pra eu <b style="color:var(--text)">ler ou editar</b> ela — tudo sem chave.')
     +'</p>';
   html+='<div class="suggest-grid">'+SUGGESTIONS.map(function(s,i){
     return '<button class="suggest" type="button" data-suggest="'+i+'"><b>'+esc(s.t)
@@ -1183,6 +1222,35 @@ function messageHTML(m,index,chat){
   }else{
     body=(m.role==="error"?"<p><strong>Deu ruim.</strong></p>":"")
       +renderMd(m.text)+(m.streaming?'<span class="stream-caret"></span>':"");
+  }
+  if(m.imgLoading){
+    body+='<div class="img-loading" role="status">🎨 Desenhando tua imagem…<br><span style="font-size:12.5px;font-weight:500">pode levar alguns segundos</span></div>';
+  }
+  if(m.genImage&&m.genImage.url&&!m.streaming){
+    if(m.beforeImage){
+      body+='<div class="edit-compare">'
+        +'<figure><img class="edit-before" src="'+m.beforeImage+'" alt="Foto original" /><figcaption>original</figcaption></figure>'
+        +'<figure><img class="edit-after" src="'+esc(m.genImage.url)+'" alt="Nova versão gerada pelo Neo" loading="lazy" /><figcaption>nova versão</figcaption></figure>'
+        +'</div>';
+    }else{
+      body+='<img class="gen-img" src="'+esc(m.genImage.url)+'" alt="Imagem gerada pelo Neo: '+esc(m.genImage.prompt||"")+'" loading="lazy" />';
+    }
+    body+=''
+      +'<div class="img-actions">'
+      +'<button class="proj-btn primary" type="button" data-img-action="download-gen" data-img-index="'+index+'">⬇ Baixar imagem</button>'
+      +'<button class="proj-btn" type="button" data-img-action="variation" data-img-index="'+index+'">↻ Fazer outra variação</button>'
+      +'<button class="proj-btn" type="button" data-img-action="edit-gen" data-img-index="'+index+'">✏️ Editar esta</button>'
+      +'</div>';
+  }
+  if(m.editedImage&&!m.streaming){
+    body+='<div class="edit-compare">'
+      +(m.beforeImage?'<figure><img class="edit-before" src="'+m.beforeImage+'" alt="Imagem antes da edição" /><figcaption>antes</figcaption></figure>':"")
+      +'<figure><img class="edit-after" src="'+m.editedImage+'" alt="Imagem depois da edição" /><figcaption>depois</figcaption></figure>'
+      +'</div>'
+      +'<div class="img-actions">'
+      +'<button class="proj-btn primary" type="button" data-img-action="download-edit" data-img-index="'+index+'">⬇ Baixar editada</button>'
+      +'<button class="proj-btn" type="button" data-img-action="more-effects" data-img-index="'+index+'">✏️ Outro efeito</button>'
+      +'</div>';
   }
   if(m.projectId&&!m.streaming){
     var proj=projectById(m.projectId);
@@ -1265,6 +1333,12 @@ function wireMessageButtons(c){
   Array.prototype.forEach.call(chatInner.querySelectorAll("[data-proj-action]"),function(b){
     b.addEventListener("click",function(){
       projectAction(b.getAttribute("data-proj-action"),b.getAttribute("data-proj-id"),b);
+    });
+  });
+  Array.prototype.forEach.call(chatInner.querySelectorAll("[data-img-action]"),function(b){
+    b.addEventListener("click",function(){
+      imageAction(b.getAttribute("data-img-action"),
+        c.messages[Number(b.getAttribute("data-img-index"))],b);
     });
   });
   Array.prototype.forEach.call(chatInner.querySelectorAll("[data-speak]"),function(b){
@@ -1553,7 +1627,9 @@ var BUILTIN_CONNECTORS=[
   {id:"music",name:"🎵 Música (Apple Music, Deezer, LRCLIB, MusicBrainz)",desc:"Cantor, faixa e letra conferidos na fonte — sem inventar MC nem ano."},
   {id:"weather",name:"🌦️ Clima (Open-Meteo)",desc:"Temperatura, sensação, vento e previsão de 3 dias da cidade que tu citar."},
   {id:"fx",name:"💱 Câmbio (Frankfurter / Banco Central Europeu)",desc:"Dólar, euro e libra em reais, com a data da cotação."},
-  {id:"news",name:"📰 Notícias (G1 via RSS público)",desc:"Manchetes atuais com link, direto do feed público."}
+  {id:"news",name:"📰 Notícias (G1 via RSS público)",desc:"Manchetes atuais com link, direto do feed público."},
+  {id:"imggen",name:"🎨 Fazer imagem (Pollinations)",desc:"“Desenha um…” gera imagem de verdade, grátis e sem chave, com baixar e outra variação. O pedido da imagem vai pro Pollinations."},
+  {id:"vision",name:"👁️ Ler foto (visão grátis)",desc:"Foto anexada é analisada por serviços de visão grátis em cadeia (LLM7, GrexLabs, FreeAPI); se nenhum responder, o Neo lê cores/texto no aparelho e avisa o limite. A foto vai pro serviço que responder."}
 ];
 function weatherCodeText(code){
   var map={0:"céu limpo",1:"quase limpo",2:"parcialmente nublado",3:"nublado",
@@ -2182,7 +2258,7 @@ function freeMessages(chat,opts){
     var text=m.text||"";
     /* aviso da foto só na mensagem atual, não repetido no histórico */
     if(m.image&&m.role==="user"&&index===history.length-1)
-      text+=(text?"\n":"")+"[O usuário anexou uma foto, mas no modo grátis você não consegue ver imagens.]";
+      text+=(text?"\n":"")+"[O usuário anexou uma foto. Se você não consegue ver a imagem, não invente o conteúdo dela: diga que a leitura de foto está desligada/indisponível e responda o resto.]";
     messages.push({role:m.role==="user"?"user":"assistant",content:text});
   });
   return messages;
@@ -2390,6 +2466,798 @@ function callBrain(chat,opts){
     });
   }
   return attempt(0);
+}
+
+/* ============================================================
+   IMAGENS — fazer, ler e editar, sem chave.
+   Testado de verdade em 28/12/2026:
+   - FAZER: image.pollinations.ai/prompt/... responde JPEG com
+     CORS liberado, sem chave (modelo sana; limite de 1 imagem
+     a cada ~45s por rede — o Neo espera e tenta de novo).
+     Retrato/paisagem funcionam via width/height.
+   - LER: FLM recusa imagem (400), Pollinations texto é só texto
+     (vision:false), APIsFreeLLM bloqueou o IP de teste e o
+     Pollinations novo (gen.) pede chave. Rotas de visão grátis
+     que existem: LLM7 gemma4:31b (CORS *, cota anônima por
+     rede — no teste estava no limite), GrexLabs modelos :free
+     com imagem (llama-4-maverick/nemotron-vl; do IP de teste o
+     Cloudflare barrou) e FreeAPI imgchat (leu a imagem de teste
+     certinho, mas sem cabeçalho CORS — o navegador pode barrar
+     a leitura da resposta). O Neo tenta a cadeia inteira; se
+     ninguém responder, lê no aparelho o que dá (cores, luz,
+     tamanho e texto via OCR) e diz honestamente o limite —
+     nunca finge que viu. Com chave do Gemini, ela tem
+     prioridade e lê a foto direto.
+   - EDITAR: o sana ignora imagem de referência (testado: saiu
+     outro gato) e upload anônimo (catbox/0x0/uguu) não respondeu
+     com CORS — além de foto pessoal não ir pra hospedagem
+     pública sem a pessoa saber. Então: efeito na foto de
+     verdade é LOCAL, no aparelho, via canvas (desenho, preto e
+     branco, moldura, fundo desfocado, texto, adesivo, girar…),
+     com antes/depois. Pedido semântico (trocar fundo, colocar
+     objeto, virar anime) vira versão NOVA inspirada na foto
+     (descrição da visão + geração), dito com todas as letras.
+   ============================================================ */
+function isImageGenRequest(text){
+  if(!connectorOn("imggen"))return false;
+  var t=" "+normalizeForCompare(text)+" ";
+  if(/\b(jogo|joguinho|app|aplicativo|site|pagina|codigo|programa|quiz|calculadora)\b/.test(t)
+     &&!/\b(imagem|foto|desenho|arte|ilustracao|papel de parede|logo|avatar|capa)\b/.test(t))
+    return false;
+  var verb=/\b(desenha|desenhe|desenhar|gera|gere|gerar|cria|crie|criar|faz|faca|fazer|imagina|imagine|ilustra|ilustrar|pinta|pinte|pintar|produz|produzir)\b/.test(t);
+  var noun=/\b(imagem|foto|desenho|arte|ilustracao|papel de parede|wallpaper|poster|logo|icone|avatar|capa|banner|pintura)\b/.test(t);
+  if(verb&&noun)return true;
+  if(/\b(desenha|desenhe|pinta|pinte|ilustra)\b/.test(t))return true;
+  if(/\b(quero|preciso de|me da|manda|mostra)\b/.test(t)&&noun)return true;
+  if(/^\s*(imagem|desenho|foto)\s+(de|do|da|com)\b/.test(t))return true;
+  return false;
+}
+function isVariationRequest(text){
+  var t=" "+normalizeForCompare(text)+" ";
+  return /\b(outra variacao|outra versao|faz outra|gera outra|desenha outra|desenha de novo|gera de novo|outra imagem|muda a imagem|diferente dessa)\b/.test(t);
+}
+function extractImageSubject(text){
+  var s=String(text||"").trim();
+  s=s.replace(/^(neo[,!]?\s*)?(por favor[,!]?\s*)?(desenha|desenhe|gera|gere|cria|crie|faz|faça|imagina|imagine|ilustra|pinta|pinte|produz)\s+(pra mim|para mim|aí|ai)?\s*/i,"");
+  s=s.replace(/^(uma?|o|a)\s+(imagem|foto|desenho|arte|ilustração|ilustracao|pintura|poster|pôster|logo|ícone|icone|avatar|capa|banner|papel de parede|wallpaper)\s+(de|do|da|com|sobre)?\s*/i,"");
+  s=s.replace(/^(imagem|desenho|foto)\s+(de|do|da|com)\s+/i,"");
+  s=s.replace(/^[\s:,-]+/,"").replace(/[.!]+$/,"").trim();
+  return s||String(text||"").trim();
+}
+function imageAspect(text){
+  var t=" "+normalizeForCompare(text)+" ";
+  if(/\b(papel de parede|wallpaper|vertical|retrato|tela do celular|tela inicial)\b/.test(t))
+    return {w:768,h:1280,label:"vertical"};
+  if(/\b(paisagem|horizontal|banner|capa do youtube|thumbnail|miniatura|widescreen)\b/.test(t))
+    return {w:1280,h:720,label:"horizontal"};
+  return {w:1024,h:1024,label:"quadrada"};
+}
+function styleHintEn(text){
+  var t=" "+normalizeForCompare(text)+" ";
+  if(/\banime\b/.test(t))return ", anime style, vibrant colors";
+  if(/\b(pixel art|pixelart)\b/.test(t))return ", pixel art style";
+  if(/\b(3d|pixar|render)\b/.test(t))return ", cute 3D render style";
+  if(/\b(foto|fotografia|realista|realismo)\b/.test(t))return ", photorealistic, detailed photography";
+  if(/\b(aquarela)\b/.test(t))return ", watercolor painting";
+  if(/\b(cyberpunk)\b/.test(t))return ", cyberpunk style, neon lights";
+  if(/\b(logo|icone)\b/.test(t))return ", clean logo design, simple shapes, plain background";
+  if(/\b(desenho|ilustracao|cartoon)\b/.test(t))return ", colorful digital illustration";
+  return ", detailed, high quality, beautiful composition";
+}
+function improveImagePrompt(subject,original,signal){
+  var fallback=subject+styleHintEn(original);
+  var tempChat={id:"imgprompt",title:"",messages:[{role:"user",
+    text:"Transforme este pedido de imagem em UM prompt em inglês, detalhado e visual, pra um gerador de imagens. "
+      +"Responda SÓ com o prompt em inglês, sem explicação, sem aspas, no máximo 45 palavras. "
+      +"Mantenha nomes próprios e o estilo pedido (anime, foto, desenho…). Pedido: \""+original+"\""}]};
+  var call=callBrain(tempChat,{stream:false,signal:signal,skipRepeatCheck:true,maxTokens:220,temperature:0.7});
+  var timeout=new Promise(function(resolve){setTimeout(function(){resolve(null);},35000);});
+  return Promise.race([call,timeout]).then(function(result){
+    if(!result||!result.text)return fallback;
+    var p=result.text.replace(/```[a-z]*|```/gi,"").replace(/^["'“”]+|["'“”]+$/g,"")
+      .split("\n")[0].trim().slice(0,340);
+    if(p.length<8||/^(desculpe|não consigo|nao consigo)/i.test(p))return fallback;
+    return p;
+  }).catch(function(err){
+    if(err&&err.name==="AbortError")throw err;
+    return fallback;
+  });
+}
+function pollinationsImageUrl(promptEn,seed,aspect){
+  return "https://image.pollinations.ai/prompt/"+encodeURIComponent(promptEn)
+    +"?width="+aspect.w+"&height="+aspect.h+"&seed="+seed+"&nologo=true";
+}
+function waitMs(ms,signal){
+  return new Promise(function(resolve,reject){
+    var started=Date.now();
+    var timer=setInterval(function(){
+      if(signal&&signal.aborted){clearInterval(timer);reject(abortError());return;}
+      if(Date.now()-started>=ms){clearInterval(timer);resolve();}
+    },250);
+  });
+}
+/* busca a imagem de verdade (valida status; 402 = limite de
+   1 imagem/45s por rede: espera o tempo pedido e tenta de novo) */
+function fetchGeneratedImage(url,signal,onStatus,attempt){
+  attempt=attempt||0;
+  return fetch(url,{signal:signal}).then(function(res){
+    var ctype=(res.headers.get("Content-Type")||"").toLowerCase();
+    if(res.ok&&ctype.indexOf("image/")===0)
+      return res.blob().then(function(){return url;});
+    return res.text().then(function(raw){
+      var waitSec=20;
+      var m=raw.match(/retry after (\d+)s/i)||raw.match(/"retry_after"\s*:\s*(\d+)/i);
+      if(m)waitSec=Math.min(55,Math.max(5,Number(m[1])+2));
+      if((res.status===402||res.status===429)&&attempt<2){
+        if(onStatus)onStatus("o serviço grátis de imagem tá no limite da rede — esperando "+waitSec+"s pra tentar de novo…");
+        return waitMs(waitSec*1000,signal).then(function(){
+          return fetchGeneratedImage(url,signal,onStatus,attempt+1);
+        });
+      }
+      throw new Error("gerador de imagem respondeu "+res.status);
+    });
+  });
+}
+function runImageGeneration(chat,placeholder,opts){
+  /* opts: subject, original, promptEn (pronto), aspect, seed, caption, beforeImage */
+  var aspect=opts.aspect||imageAspect(opts.original||opts.subject||"");
+  var seed=opts.seed||Math.floor(Math.random()*900000000)+1000;
+  placeholder.imgLoading=true;
+  function status(s){placeholder.status=s;renderChat(true);scrollBottom();}
+  var promptPromise=opts.promptEn
+    ? Promise.resolve(opts.promptEn)
+    : (status("preparando o desenho…"),
+       improveImagePrompt(opts.subject,opts.original,abortCtrl?abortCtrl.signal:undefined));
+  return promptPromise.then(function(promptEn){
+    status("desenhando tua imagem…");
+    var url=pollinationsImageUrl(promptEn,seed,aspect);
+    return fetchGeneratedImage(url,abortCtrl?abortCtrl.signal:undefined,status)
+      .then(function(finalUrl){
+        placeholder.genImage={url:finalUrl,prompt:promptEn,subject:opts.subject||opts.original||"",seed:seed,aspect:aspect};
+        if(opts.beforeImage)placeholder.beforeImage=opts.beforeImage;
+        placeholder.text=opts.caption||("Pronto, desenhei **"+(opts.subject||"tua imagem")+"** 🎨\n\n"
+          +"Toca em **⬇ Baixar imagem** pra guardar, **↻ Fazer outra variação** pra eu desenhar outra versão, "
+          +"ou pede um ajuste aqui no chat (ex.: “desenha de novo, mais escuro”).");
+        placeholder.usage="imagem grátis · Pollinations";
+        return placeholder;
+      });
+  });
+}
+function lastGenMessage(chat){
+  for(var i=chat.messages.length-1;i>=0;i--)
+    if(chat.messages[i].genImage&&chat.messages[i].genImage.url)return chat.messages[i];
+  return null;
+}
+function lastImageSource(chat){
+  for(var i=chat.messages.length-1;i>=0;i--){
+    var m=chat.messages[i];
+    if(m.editedImage)return m.editedImage;
+    if(m.genImage&&m.genImage.url)return m.genImage.url;
+    if(m.role==="user"&&m.image)return m.image;
+  }
+  return null;
+}
+
+/* ---------- ler foto: cadeia de visão grátis ---------- */
+function visionPrompt(chat,question){
+  var context=chat.messages.filter(function(m){return m.text&&(m.role==="user"||m.role==="assistant");})
+    .slice(-5).map(function(m){
+      return (m.role==="user"?"Usuário: ":"Neo: ")+m.text.replace(/\s+/g," ").slice(0,220);
+    }).join("\n");
+  return "Você é o Neo, agente de IA pessoal do usuário. Responda em português brasileiro, direto e natural, "
+    +"como parceiro — sem texto de manual. Analise a imagem anexada e responda ao pedido. "
+    +"Descreva SÓ o que dá pra ver de verdade: não invente nome, texto, marca ou detalhe que não aparece; "
+    +"se algo estiver ilegível ou incerto, diga que não dá pra confirmar."
+    +(context?"\n\nContexto recente da conversa:\n"+context:"")
+    +"\n\nPedido do usuário sobre a imagem: "+question;
+}
+function fetchWithTimeout(url,options,timeoutMs,signal){
+  return new Promise(function(resolve,reject){
+    var ctrl=("AbortController" in window)?new AbortController():null;
+    var timedOut=false;
+    function onAbort(){if(ctrl)ctrl.abort();}
+    if(signal){
+      if(signal.aborted)return reject(abortError());
+      signal.addEventListener("abort",onAbort);
+    }
+    var timer=setTimeout(function(){timedOut=true;if(ctrl)ctrl.abort();},timeoutMs);
+    var opts=Object.assign({},options,{signal:ctrl?ctrl.signal:undefined});
+    fetch(url,opts).then(function(res){
+      clearTimeout(timer);
+      if(signal)signal.removeEventListener("abort",onAbort);
+      resolve(res);
+    }).catch(function(err){
+      clearTimeout(timer);
+      if(signal)signal.removeEventListener("abort",onAbort);
+      if(signal&&signal.aborted)return reject(abortError());
+      reject(timedOut?new Error("demorou demais"):err);
+    });
+  });
+}
+function openAiVisionCall(url,model,prompt,imageDataUrl,signal){
+  return fetchWithTimeout(url,{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({model:model,temperature:0.4,messages:[{role:"user",content:[
+      {type:"text",text:prompt},
+      {type:"image_url",image_url:{url:imageDataUrl}}
+    ]}]})
+  },70000,signal).then(function(res){
+    return res.text().then(function(raw){
+      var data=null;try{data=JSON.parse(raw);}catch(e){}
+      var choice=data&&data.choices&&data.choices[0];
+      var text=choice?contentText(choice.message&&choice.message.content).trim():"";
+      if(res.ok&&text.length>12&&!/n[aã]o consigo ver|n[aã]o posso ver|sem acesso [aà] imagem/i.test(text))
+        return text;
+      throw new Error("visão "+res.status+": "+raw.slice(0,140));
+    });
+  });
+}
+var VISION_ROUTES=[
+  {id:"LLM7 (Gemma)",run:function(prompt,img,signal){
+    return openAiVisionCall("https://api.llm7.io/v1/chat/completions","gemma4:31b",prompt,img,signal);}},
+  {id:"GrexLabs (Llama)",run:function(prompt,img,signal){
+    return openAiVisionCall("https://www.grexlabs.in/api/v1/chat/completions","meta/llama-4-maverick:free",prompt,img,signal);}},
+  {id:"GrexLabs (Nemotron)",run:function(prompt,img,signal){
+    return openAiVisionCall("https://www.grexlabs.in/api/v1/chat/completions","nvidia/nemotron-3.5-super-vl:free",prompt,img,signal);}},
+  {id:"FreeAPI",run:function(prompt,img,signal){
+    return fetchWithTimeout("https://freeapi.pro/api/imgchat",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({userPrompt:prompt,image:img})
+    },80000,signal).then(function(res){
+      return res.text().then(function(raw){
+        var data=null;try{data=JSON.parse(raw);}catch(e){}
+        var text=data&&data.response?String(data.response).trim():"";
+        if(res.ok&&text.length>12)return text;
+        throw new Error("FreeAPI "+res.status+": "+raw.slice(0,140));
+      });
+    });}}
+];
+function callVisionChain(prompt,imageDataUrl,signal,onStatus){
+  function attempt(i){
+    if(signal&&signal.aborted)return Promise.reject(abortError());
+    if(i>=VISION_ROUTES.length)return Promise.reject(new Error("nenhum leitor de foto grátis respondeu"));
+    if(onStatus)onStatus(i===0?"lendo tua foto…":"tentando outro leitor de foto grátis…");
+    return VISION_ROUTES[i].run(prompt,imageDataUrl,signal)
+      .then(function(text){return {text:text,via:VISION_ROUTES[i].id};})
+      .catch(function(err){
+        if(err&&err.name==="AbortError")throw err;
+        return attempt(i+1);
+      });
+  }
+  return attempt(0);
+}
+/* leitura local honesta: cores, luz, tamanho (pixel de verdade) */
+function loadImageEl(src){
+  return new Promise(function(resolve,reject){
+    var img=new Image();
+    if(/^https?:/i.test(src))img.crossOrigin="anonymous";
+    img.onload=function(){resolve(img);};
+    img.onerror=function(){reject(new Error("não consegui abrir a imagem"));};
+    img.src=src;
+  });
+}
+function colorNamePt(r,g,b){
+  var mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2/255;
+  if(mx<42)return "preto";
+  if(mn>215)return "branco";
+  if(mx-mn<26)return l>0.72?"cinza claro":(l<0.3?"cinza escuro":"cinza");
+  var h;
+  if(mx===r)h=((g-b)/(mx-mn))*60+(g<b?360:0);
+  else if(mx===g)h=((b-r)/(mx-mn))*60+120;
+  else h=((r-g)/(mx-mn))*60+240;
+  if(h<15||h>=345)return l<0.32?"vermelho escuro":"vermelho";
+  if(h<45)return (r>150&&g<120&&b<80)?"marrom":"laranja";
+  if(h<70)return "amarelo";
+  if(h<160)return "verde";
+  if(h<200)return "azul claro";
+  if(h<255)return "azul";
+  if(h<290)return "roxo";
+  return "rosa";
+}
+function localImageAnalysis(src){
+  return loadImageEl(src).then(function(img){
+    var w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+    var sw=72,sh=Math.max(1,Math.round(72*h/w));
+    var canvas=document.createElement("canvas");canvas.width=sw;canvas.height=sh;
+    var ctx=canvas.getContext("2d");ctx.drawImage(img,0,0,sw,sh);
+    var data=ctx.getImageData(0,0,sw,sh).data;
+    var counts={},total=0,bright=0;
+    for(var i=0;i<data.length;i+=4){
+      var name=colorNamePt(data[i],data[i+1],data[i+2]);
+      counts[name]=(counts[name]||0)+1;total++;
+      bright+=(data[i]*0.299+data[i+1]*0.587+data[i+2]*0.114);
+    }
+    bright=Math.round(bright/total);
+    var colors=Object.keys(counts).map(function(k){
+      return {name:k,pct:Math.round(counts[k]/total*100)};
+    }).sort(function(a,b){return b.pct-a.pct;}).filter(function(c){return c.pct>=4;}).slice(0,4);
+    return {w:w,h:h,colors:colors,brightness:bright,
+      orientation:w>h?"horizontal":(h>w?"vertical":"quadrada")};
+  });
+}
+var tesseractPromise=null;
+function ocrImage(src){
+  if(!tesseractPromise){
+    tesseractPromise=new Promise(function(resolve,reject){
+      if(window.Tesseract)return resolve(window.Tesseract);
+      var s=document.createElement("script");
+      s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js";
+      s.onload=function(){window.Tesseract?resolve(window.Tesseract):reject(new Error("ocr indisponível"));};
+      s.onerror=function(){reject(new Error("ocr indisponível"));};
+      document.head.appendChild(s);
+    });
+  }
+  var work=tesseractPromise.then(function(T){
+    return T.recognize(src,"por").then(function(r){
+      return (r&&r.data&&r.data.text||"").replace(/\n{3,}/g,"\n\n").trim();
+    });
+  });
+  var timeout=new Promise(function(resolve){setTimeout(function(){resolve("");},75000);});
+  return Promise.race([work,timeout]).catch(function(){return "";});
+}
+function runVisionRead(chat,placeholder,lastUser){
+  function status(s){placeholder.status=s;renderChat(true);scrollBottom();}
+  var signal=abortCtrl?abortCtrl.signal:undefined;
+  return callVisionChain(visionPrompt(chat,lastUser.text),lastUser.image,signal,status)
+    .then(function(result){
+      placeholder.text=result.text;
+      placeholder.usage="foto lida no grátis · "+result.via;
+      return placeholder;
+    })
+    .catch(function(err){
+      if(err&&err.name==="AbortError")throw err;
+      /* ninguém respondeu: leitura local + limite dito na cara */
+      status("os leitores grátis não responderam — lendo o que dá aqui no aparelho…");
+      return Promise.all([
+        localImageAnalysis(lastUser.image).catch(function(){return null;}),
+        ocrImage(lastUser.image)
+      ]).then(function(parts){
+        var info=parts[0],ocr=parts[1];
+        var lines=["📷 Recebi a foto, mas **os serviços grátis de visão não responderam agora** "
+          +"(limite do momento nas redes deles). Não vou fingir que vi o que não vi."];
+        if(info){
+          lines.push("O que eu consigo ler **aqui no aparelho**, direto dos pixels:\n"
+            +"- Tamanho: "+info.w+"×"+info.h+" ("+info.orientation+")\n"
+            +"- Cores dominantes: "+info.colors.map(function(c){return c.name+" ("+c.pct+"%)";}).join(", ")+"\n"
+            +"- Luz geral: "+(info.brightness>170?"bem clara":info.brightness>105?"média":"escura"));
+        }
+        if(ocr&&ocr.length>=8)
+          lines.push("Texto que consegui extrair da imagem (OCR no aparelho):\n\n> "+ocr.split("\n").join("\n> "));
+        lines.push("Pra eu **ver a foto de verdade** agora: manda de novo daqui a pouco (a cadeia grátis costuma voltar), "
+          +"me descreve o que tem nela, ou liga o **turbo com tua chave grátis do Gemini** em Configuração — "
+          +"com ela a leitura de foto é direta e estável. Editar a foto (desenho, preto e branco, moldura…) "
+          +"eu já faço aqui no aparelho, sem depender de ninguém: é só pedir.");
+        placeholder.text=lines.join("\n\n");
+        placeholder.usage="leitura local · visão grátis no limite";
+        return placeholder;
+      });
+    });
+}
+
+/* ---------- editar foto: local no aparelho + semântico honesto ---------- */
+var STICKERS=[
+  {re:/\bchapeu\b/,emoji:"🎩",label:"chapéu",pos:"top"},
+  {re:/\bbone\b/,emoji:"🧢",label:"boné",pos:"top"},
+  {re:/\bcoroa\b/,emoji:"👑",label:"coroa",pos:"top"},
+  {re:/\boculos( de sol)?\b/,emoji:"🕶️",label:"óculos de sol",pos:"upper"},
+  {re:/\bbigode\b/,emoji:"🥸",label:"bigode",pos:"upper"},
+  {re:/\bcoracao\b/,emoji:"❤️",label:"coração",pos:"center"},
+  {re:/\b(estrela|estrelas)\b/,emoji:"⭐",label:"estrela",pos:"center"},
+  {re:/\bflor(es)?\b/,emoji:"🌸",label:"flor",pos:"corner"}
+];
+function localEffectFor(text){
+  var t=" "+normalizeForCompare(text)+" ";
+  if(/\b(fundo desfocado|fundo borrado|modo retrato|desfoca o fundo|borra o fundo)\b/.test(t))
+    return {id:"blurbg",label:"fundo desfocado"};
+  if(/\b(preto e branco|monocromatico|sem cor|tira as cores)\b/.test(t))
+    return {id:"bw",label:"preto e branco"};
+  if(/\bsepia\b/.test(t))return {id:"sepia",label:"sépia"};
+  if(/\b(esboco|lapis|rascunho|desenho a lapis)\b/.test(t))return {id:"sketch",label:"esboço a lápis"};
+  if(/\b(desenho|cartoon|quadrinhos|desenhada|desenhado)\b/.test(t))return {id:"cartoon",label:"desenho/cartoon"};
+  if(/\b(vintage|retro|foto antiga|anos 80|anos 90)\b/.test(t))return {id:"vintage",label:"vintage"};
+  if(/\b(vibrante|mais cor|mais colorida|colorido|saturada|saturado|realca as cores)\b/.test(t))
+    return {id:"vivid",label:"cores vibrantes"};
+  if(/\bcontraste\b/.test(t))return {id:"contrast",label:"mais contraste"};
+  if(/\b(mais clara|clareia|clarear|brilho|ilumina|muito escura)\b/.test(t))return {id:"bright",label:"mais clara"};
+  if(/\b(mais escura|escurece|escurecer|muito clara)\b/.test(t))return {id:"dark",label:"mais escura"};
+  if(/\b(desfoca|desfocado|borrada|borrado|blur|suaviza)\b/.test(t))return {id:"blur",label:"desfocada"};
+  if(/\b(negativo|inverte as cores|inverter as cores|cores invertidas)\b/.test(t))return {id:"invert",label:"negativo"};
+  if(/\b(espelha|espelhada|espelhado|vira horizontal|inverte horizontal)\b/.test(t))return {id:"mirror",label:"espelhada"};
+  if(/\b(gira|girar|rotaciona|rotacionar|de lado|90 graus|de cabeca para baixo|de cabeca pra baixo)\b/.test(t))
+    return {id:"rotate",label:"girada",dir:/esquerda|anti/.test(t)?-1:(/cabeca/.test(t)?2:1)};
+  if(/\b(corta|cortar|crop|quadrada|quadrado|recorta)\b/.test(t))return {id:"crop",label:"cortada quadrada"};
+  if(/\b(moldura|borda|quadro)\b/.test(t)){
+    var color="#ffffff",cname="branca";
+    if(/\bpreta\b/.test(t)){color="#111827";cname="preta";}
+    else if(/\brosa\b/.test(t)){color="#ec4899";cname="rosa";}
+    else if(/\bazul\b/.test(t)){color="#2563eb";cname="azul";}
+    else if(/\broxa\b/.test(t)){color="#8b5cf6";cname="roxa";}
+    else if(/\bdourada\b/.test(t)){color="#d4af37";cname="dourada";}
+    return {id:"frame",label:"moldura "+cname,color:color};
+  }
+  if(/\bvinheta\b/.test(t))return {id:"vignette",label:"vinheta"};
+  if(/\b(pixelada|pixelado|pixel|mosaico)\b/.test(t))return {id:"pixel",label:"pixelada"};
+  if(/\b(mais quente|quente|amarelada|por do sol)\b/.test(t))return {id:"warm",label:"tom quente"};
+  if(/\b(mais fria|fria|azulada|gelada)\b/.test(t))return {id:"cool",label:"tom frio"};
+  if(/\b(escreve|escrever|coloca o texto|adiciona texto|poe texto|legenda)\b/.test(t)){
+    var quoted=String(text).match(/["“]([^"”]{1,80})["”]/)||String(text).match(/:\s*(.{1,80})$/);
+    return {id:"text",label:"texto na foto",text:quoted?quoted[1].trim():""};
+  }
+  for(var i=0;i<STICKERS.length;i++)
+    if(STICKERS[i].re.test(t)&&/\b(coloca|adiciona|poe|bota|quero|com)\b/.test(t))
+      return {id:"sticker",label:"adesivo de "+STICKERS[i].label,emoji:STICKERS[i].emoji,pos:STICKERS[i].pos};
+  return null;
+}
+function isSemanticEdit(text){
+  var t=" "+normalizeForCompare(text)+" ";
+  if(/\b(fundo pra|fundo para|fundo de|troca o fundo|muda o fundo|trocar o fundo|mudar o fundo|cenario|na praia|na neve|no espaco|na cidade|na floresta)\b/.test(t))return true;
+  if(/\b(transforma|transformar|vira|virar|deixa como|estilo|versao)\b/.test(t)
+     &&/\b(anime|realista|3d|pixar|oleo|aquarela|cyberpunk|medieval|futurista|desenho animado)\b/.test(t))return true;
+  if(/\b(coloca|adiciona|poe|bota|tira|remove|remover|apaga|apagar|troca|muda)\b/.test(t)
+     &&/\b(chapeu|bone|oculos|coroa|barba|cabelo|roupa|fundo|ceu|sol|lua|arvore|carro|animal|gato|cachorro|pessoa|objeto|cor|azul|vermelho|verde|rosa|preto|branco|loiro|moreno)\b/.test(t))return true;
+  if(/\bdeixa (ele|ela|o|a)\b/.test(t)&&/\b(musculoso|musculosa|velho|velha|bebe|crianca|alto|alta|gordo|magro|feliz|triste)\b/.test(t))return true;
+  return false;
+}
+function isEditRequest(text){
+  var t=" "+normalizeForCompare(text)+" ";
+  if(localEffectFor(text))return true;
+  if(isSemanticEdit(text))return true;
+  if(/\b(edita|editar|edicao|altera|alterar|modifica|modificar|aplica|aplicar)\b/.test(t)
+     &&/\b(foto|imagem|ela|isso|efeito|filtro)\b/.test(t))return true;
+  if(/\b(filtro|efeito)\b/.test(t))return true;
+  return false;
+}
+function canvasFromImage(img,maxDim){
+  var scale=Math.min(1,maxDim/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height));
+  var canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round((img.naturalWidth||img.width)*scale));
+  canvas.height=Math.max(1,Math.round((img.naturalHeight||img.height)*scale));
+  return canvas;
+}
+function drawCover(ctx,img,w,h){
+  var iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
+  var scale=Math.max(w/iw,h/ih),dw=iw*scale,dh=ih*scale;
+  ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);
+}
+function posterize(ctx,w,h,levels){
+  var data=ctx.getImageData(0,0,w,h),d=data.data,step=255/(levels-1);
+  for(var i=0;i<d.length;i+=4){
+    d[i]=Math.round(d[i]/step)*step;
+    d[i+1]=Math.round(d[i+1]/step)*step;
+    d[i+2]=Math.round(d[i+2]/step)*step;
+  }
+  ctx.putImageData(data,0,0);
+}
+function edgeOverlay(ctx,img,w,h){
+  var small=document.createElement("canvas");
+  var sw=Math.min(360,w),sh=Math.max(1,Math.round(h*sw/w));
+  small.width=sw;small.height=sh;
+  var sctx=small.getContext("2d");
+  sctx.filter="grayscale(1) contrast(1.4)";
+  sctx.drawImage(img,0,0,sw,sh);
+  var src=sctx.getImageData(0,0,sw,sh),out=sctx.createImageData(sw,sh);
+  function gray(x,y){
+    x=Math.max(0,Math.min(sw-1,x));y=Math.max(0,Math.min(sh-1,y));
+    return src.data[(y*sw+x)*4];
+  }
+  for(var y=0;y<sh;y++)for(var x=0;x<sw;x++){
+    var gx=gray(x+1,y)-gray(x-1,y),gy=gray(x,y+1)-gray(x,y-1);
+    var mag=Math.min(255,Math.abs(gx)+Math.abs(gy));
+    var idx=(y*sw+x)*4;
+    out.data[idx]=20;out.data[idx+1]=16;out.data[idx+2]=32;
+    out.data[idx+3]=mag>42?Math.min(210,(mag-42)*2.2):0;
+  }
+  sctx.putImageData(out,0,0);
+  ctx.save();ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(small,0,0,w,h);ctx.restore();
+}
+function applyLocalEdit(src,effect){
+  return loadImageEl(src).then(function(img){
+    var canvas=canvasFromImage(img,1280),ctx=canvas.getContext("2d");
+    var w=canvas.width,h=canvas.height;
+    function filtered(filter){
+      ctx.filter=filter;ctx.drawImage(img,0,0,w,h);ctx.filter="none";
+    }
+    switch(effect.id){
+      case "bw":filtered("grayscale(1) contrast(1.08)");break;
+      case "sepia":filtered("sepia(0.85) contrast(1.05) brightness(1.02)");break;
+      case "vintage":
+        filtered("sepia(0.45) saturate(0.75) contrast(0.92) brightness(1.06)");
+        var vg=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*0.35,w/2,h/2,Math.max(w,h)*0.75);
+        vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(43,24,8,0.42)");
+        ctx.fillStyle=vg;ctx.fillRect(0,0,w,h);break;
+      case "vivid":filtered("saturate(1.65) contrast(1.12)");break;
+      case "contrast":filtered("contrast(1.35) saturate(1.1)");break;
+      case "bright":filtered("brightness(1.28) contrast(0.96) saturate(1.05)");break;
+      case "dark":filtered("brightness(0.72) contrast(1.08)");break;
+      case "blur":filtered("blur(6px)");break;
+      case "invert":filtered("invert(1)");break;
+      case "warm":filtered("sepia(0.35) saturate(1.25) hue-rotate(-12deg) brightness(1.04)");break;
+      case "cool":filtered("saturate(1.05) hue-rotate(18deg) brightness(1.02)");break;
+      case "cartoon":
+        filtered("saturate(1.45) contrast(1.12) brightness(1.03)");
+        posterize(ctx,w,h,6);edgeOverlay(ctx,img,w,h);break;
+      case "sketch":
+        filtered("grayscale(1) contrast(1.1) brightness(1.08)");
+        var inv=document.createElement("canvas");inv.width=w;inv.height=h;
+        var ictx=inv.getContext("2d");
+        ictx.filter="grayscale(1) invert(1) blur(7px)";
+        ictx.drawImage(img,0,0,w,h);
+        ctx.globalCompositeOperation="color-dodge";
+        ctx.drawImage(inv,0,0);
+        ctx.globalCompositeOperation="source-over";
+        ctx.fillStyle="rgba(255,255,255,0.18)";ctx.fillRect(0,0,w,h);break;
+      case "mirror":
+        ctx.save();ctx.translate(w,0);ctx.scale(-1,1);ctx.drawImage(img,0,0,w,h);ctx.restore();break;
+      case "rotate": {
+        var turns=effect.dir===2?2:(effect.dir||1);
+        var out=document.createElement("canvas");
+        if(turns===2){out.width=w;out.height=h;}
+        else{out.width=h;out.height=w;}
+        var octx=out.getContext("2d");
+        octx.translate(out.width/2,out.height/2);
+        octx.rotate(turns*Math.PI/2);
+        octx.drawImage(img,-w/2,-h/2,w,h);
+        canvas=out;break;
+      }
+      case "crop": {
+        var side=Math.min(w,h),out2=document.createElement("canvas");
+        out2.width=side;out2.height=side;
+        out2.getContext("2d").drawImage(canvas,(w-side)/2,(h-side)/2,side,side,0,0,side,side);
+        /* canvas ainda vazio aqui: desenha da imagem original */
+        var iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,iside=Math.min(iw,ih);
+        out2.getContext("2d").drawImage(img,(iw-iside)/2,(ih-iside)/2,iside,iside,0,0,side,side);
+        canvas=out2;break;
+      }
+      case "frame": {
+        ctx.drawImage(img,0,0,w,h);
+        var border=Math.max(14,Math.round(Math.min(w,h)*0.055));
+        var framed=document.createElement("canvas");
+        framed.width=w+border*2;framed.height=h+border*2;
+        var fctx=framed.getContext("2d");
+        fctx.fillStyle=effect.color||"#ffffff";fctx.fillRect(0,0,framed.width,framed.height);
+        fctx.drawImage(canvas,border,border);
+        canvas=framed;break;
+      }
+      case "vignette": {
+        ctx.drawImage(img,0,0,w,h);
+        var rg=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*0.32,w/2,h/2,Math.max(w,h)*0.72);
+        rg.addColorStop(0,"rgba(0,0,0,0)");rg.addColorStop(1,"rgba(0,0,0,0.55)");
+        ctx.fillStyle=rg;ctx.fillRect(0,0,w,h);break;
+      }
+      case "pixel": {
+        var pw=Math.max(24,Math.round(w/18)),ph=Math.max(24,Math.round(h/18));
+        var tiny=document.createElement("canvas");tiny.width=pw;tiny.height=ph;
+        tiny.getContext("2d").drawImage(img,0,0,pw,ph);
+        ctx.imageSmoothingEnabled=false;
+        ctx.drawImage(tiny,0,0,w,h);break;
+      }
+      case "blurbg": {
+        ctx.filter="blur(22px) brightness(0.82) saturate(1.15)";
+        drawCover(ctx,img,w,h);ctx.filter="none";
+        var scale=Math.min(w/(img.naturalWidth||img.width),h/(img.naturalHeight||img.height))*0.92;
+        var dw=(img.naturalWidth||img.width)*scale,dh=(img.naturalHeight||img.height)*scale;
+        ctx.save();
+        ctx.shadowColor="rgba(0,0,0,0.45)";ctx.shadowBlur=28;ctx.shadowOffsetY=8;
+        ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);
+        ctx.restore();break;
+      }
+      case "text": {
+        ctx.drawImage(img,0,0,w,h);
+        var label=effect.text||"Neo";
+        var size=Math.max(28,Math.round(w*0.075));
+        ctx.font="800 "+size+"px Sora, system-ui, sans-serif";
+        while(ctx.measureText(label).width>w*0.9&&size>16){
+          size-=4;ctx.font="800 "+size+"px Sora, system-ui, sans-serif";
+        }
+        ctx.textAlign="center";ctx.textBaseline="bottom";
+        ctx.lineWidth=Math.max(4,size/7);ctx.strokeStyle="rgba(5,8,16,0.82)";
+        ctx.strokeText(label,w/2,h-Math.round(h*0.045));
+        ctx.fillStyle="#ffffff";
+        ctx.fillText(label,w/2,h-Math.round(h*0.045));break;
+      }
+      case "sticker": {
+        ctx.drawImage(img,0,0,w,h);
+        var ssize=Math.round(Math.min(w,h)*0.34);
+        ctx.font=ssize+"px system-ui, sans-serif";
+        ctx.textAlign="center";ctx.textBaseline="middle";
+        var sx=w/2,sy=h/2;
+        if(effect.pos==="top")sy=h*0.17;
+        else if(effect.pos==="upper")sy=h*0.32;
+        else if(effect.pos==="corner"){sx=w*0.84;sy=h*0.16;ssize=Math.round(Math.min(w,h)*0.22);ctx.font=ssize+"px system-ui, sans-serif";}
+        ctx.fillText(effect.emoji,sx,sy);break;
+      }
+      default:ctx.drawImage(img,0,0,w,h);
+    }
+    return canvas.toDataURL("image/jpeg",0.88);
+  });
+}
+function beforeThumb(src){
+  return loadImageEl(src).then(function(img){
+    var canvas=canvasFromImage(img,320);
+    canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+    return canvas.toDataURL("image/jpeg",0.8);
+  }).catch(function(){return null;});
+}
+function describeForEdit(chat,src,signal){
+  var prompt="Describe this image in English in one detailed sentence for an image generator: "
+    +"main subject, appearance, pose, clothing, colors and setting. Only the description, no preamble.";
+  if(hasKey()){
+    var tempChat={id:"imgdesc",title:"",messages:[{role:"user",text:prompt,image:src}]};
+    return callBrain(tempChat,{stream:false,signal:signal,skipRepeatCheck:true,maxTokens:200})
+      .then(function(r){return r.text||"";}).catch(function(){return "";});
+  }
+  if(!connectorOn("vision"))return Promise.resolve("");
+  return callVisionChain(prompt,src,signal,null)
+    .then(function(r){return r.text;}).catch(function(){return "";});
+}
+function runImageEdit(chat,placeholder,lastUser,source){
+  function status(s){placeholder.status=s;renderChat(true);scrollBottom();}
+  var signal=abortCtrl?abortCtrl.signal:undefined;
+  var effect=localEffectFor(lastUser.text);
+  var thumbPromise=beforeThumb(source);
+  if(effect&&effect.id==="text"&&!effect.text){
+    placeholder.text="Consigo escrever na foto sim ✏️ Me diz o texto entre aspas, ex.: **escreve “Remanescentes” na foto** — "
+      +"aí eu aplico na hora, aqui no aparelho.";
+    return Promise.resolve(placeholder);
+  }
+  if(effect){
+    status("editando tua foto aqui no aparelho…");
+    return Promise.all([applyLocalEdit(source,effect),thumbPromise]).then(function(parts){
+      placeholder.editedImage=parts[0];
+      if(parts[1])placeholder.beforeImage=parts[1];
+      placeholder.text="Pronto, editei tua foto: **"+effect.label+"** ✏️\n\n"
+        +"Foi direto na tua foto, aqui no aparelho — ela não saiu daqui. "
+        +"Toca em **⬇ Baixar editada** pra guardar, ou pede outro efeito "
+        +"(desenho, preto e branco, sépia, moldura, fundo desfocado, girar, escrever texto…).";
+      placeholder.usage="edição local · no aparelho";
+      return placeholder;
+    });
+  }
+  if(isSemanticEdit(lastUser.text)){
+    if(!connectorOn("imggen")){
+      placeholder.text="Esse tipo de edição (mudar fundo/objeto) eu faço gerando uma versão nova da imagem — "
+        +"mas a conexão **🎨 Fazer imagem** tá desligada em Conexões. Liga ela ou pede um efeito local: "
+        +"desenho, preto e branco, moldura, fundo desfocado, texto…";
+      return Promise.resolve(placeholder);
+    }
+    status("olhando tua foto pra montar a nova versão…");
+    return Promise.all([describeForEdit(chat,source,signal),thumbPromise]).then(function(parts){
+      var description=parts[0],thumb=parts[1];
+      var subject=lastUser.text;
+      var promptPromise;
+      if(description){
+        var tempChat={id:"imgedit",title:"",messages:[{role:"user",
+          text:"Write ONE English prompt for an image generator. Original image: \""+description+"\" "
+            +"Apply this edit requested by the user (in Portuguese): \""+lastUser.text+"\". "
+            +"Keep the same subject and composition, change only what was asked. "
+            +"Reply ONLY with the English prompt, max 50 words, no quotes."}]};
+        promptPromise=Promise.race([
+          callBrain(tempChat,{stream:false,signal:signal,skipRepeatCheck:true,maxTokens:220,temperature:0.7})
+            .then(function(r){return r.text?r.text.split("\n")[0].trim().slice(0,340):"";})
+            .catch(function(){return "";}),
+          new Promise(function(resolve){setTimeout(function(){resolve("");},35000);})
+        ]).then(function(p){return p||(description+", "+lastUser.text);});
+      }else{
+        promptPromise=improveImagePrompt(extractImageSubject(lastUser.text),lastUser.text,signal);
+      }
+      return promptPromise.then(function(promptEn){
+        return runImageGeneration(chat,placeholder,{
+          subject:subject,original:lastUser.text,promptEn:promptEn,
+          aspect:imageAspect(lastUser.text),beforeImage:thumb,
+          caption:"Fiz o mais perto que o grátis permite 🎨\n\n"
+            +"Sendo honesto: **editar a foto original por IA** (trocar fundo/objeto mantendo a mesma foto) "
+            +"não rolou nas rotas grátis — o gerador grátis cria imagem nova e ignora a foto de referência, "
+            +"e eu não mando tua foto pra hospedagem pública sem tu saber. Então gerei uma **versão nova inspirada "
+            +"na tua foto**, já com o pedido aplicado. Tua original tá intacta aí em cima.\n\n"
+            +"Se quiser efeito **direto na foto mesmo**, pede: desenho, preto e branco, moldura, fundo desfocado, "
+            +"texto, girar… — esses eu faço na hora, aqui no aparelho."
+        });
+      });
+    }).catch(function(err){
+      if(err&&err.name==="AbortError")throw err;
+      placeholder.imgLoading=false;
+      placeholder.text="Tentei montar a nova versão da tua foto e o serviço grátis de imagem não respondeu agora. "
+        +"Tua foto tá intacta. Manda de novo daqui a pouco, ou pede um efeito local que eu faço na hora aqui no aparelho: "
+        +"desenho, preto e branco, sépia, moldura, fundo desfocado, texto, girar…";
+      return placeholder;
+    });
+  }
+  placeholder.text="Consigo editar tua foto aqui no aparelho ✏️ Pede um efeito destes:\n\n"
+    +"- **desenho/cartoon**, **esboço a lápis**, **preto e branco**, **sépia**, **vintage**\n"
+    +"- **cores vibrantes**, **mais clara/escura**, **contraste**, **tom quente/frio**, **negativo**\n"
+    +"- **moldura** (branca, preta, rosa, azul, roxa, dourada), **vinheta**, **pixelada**\n"
+    +"- **fundo desfocado**, **desfocada**, **girar**, **espelhar**, **cortar quadrada**\n"
+    +"- **escreve “teu texto”**, **coloca um chapéu/coroa/óculos** (adesivo)\n"
+    +"- ou algo tipo **“muda o fundo pra praia”**, que eu gero uma versão nova inspirada na foto";
+  return Promise.resolve(placeholder);
+}
+
+/* ---------- botões das imagens ---------- */
+function downloadBlobUrl(url,name){
+  var a=document.createElement("a");
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+}
+function imageAction(action,m,btn){
+  if(!m)return;
+  var chat=activeChat();
+  if(action==="download-gen"&&m.genImage){
+    btn.textContent="Baixando…";
+    fetch(m.genImage.url).then(function(res){
+      if(!res.ok)throw new Error("http "+res.status);
+      return res.blob();
+    }).then(function(blob){
+      var url=URL.createObjectURL(blob);
+      downloadBlobUrl(url,"neo-imagem-"+(m.genImage.seed||"")+".jpg");
+      setTimeout(function(){URL.revokeObjectURL(url);},4000);
+      btn.textContent="⬇ Baixar imagem";
+      toast("Imagem baixada ✓");
+    }).catch(function(){
+      btn.textContent="⬇ Baixar imagem";
+      window.open(m.genImage.url,"_blank","noopener");
+      toast("Abri a imagem numa aba nova: segura nela e salva.");
+    });
+    return;
+  }
+  if(action==="download-edit"&&m.editedImage){
+    downloadBlobUrl(m.editedImage,"neo-foto-editada.jpg");
+    toast("Foto editada baixada ✓");
+    return;
+  }
+  if(busy){toast("Espera eu terminar o que tô fazendo.");return;}
+  if(action==="variation"&&m.genImage&&chat){
+    var userMsg={role:"user",text:"Faz outra variação dessa imagem",at:Date.now()};
+    chat.messages.push(userMsg);
+    persistChats();renderAll();
+    generateImageOnly(chat,{
+      subject:m.genImage.subject,original:m.genImage.subject,
+      promptEn:m.genImage.prompt,aspect:m.genImage.aspect,
+      caption:"Outra variação de **"+(m.genImage.subject||"tua imagem")+"** 🎨\n\n"
+        +"Mesmo pedido, desenho novo. **⬇ Baixar imagem** guarda, **↻ Fazer outra variação** desenha mais uma."
+    });
+    return;
+  }
+  if(action==="edit-gen"&&m.genImage){
+    btn.textContent="Preparando…";
+    loadImageEl(m.genImage.url).then(function(img){
+      var canvas=canvasFromImage(img,1280);
+      canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+      setPendingImage(canvas.toDataURL("image/jpeg",0.88),"imagem gerada pelo Neo");
+      btn.textContent="✏️ Editar esta";
+      fillComposer("Edita esta imagem: [desenho / preto e branco / moldura / fundo desfocado…]");
+      toast("Imagem anexada. Escreve a edição e envia.");
+    }).catch(function(){
+      btn.textContent="✏️ Editar esta";
+      toast("Não consegui puxar essa imagem pra editar. Baixa ela e anexa de volta.");
+    });
+    return;
+  }
+  if(action==="more-effects"&&m.editedImage){
+    setPendingImage(m.editedImage,"foto já editada");
+    fillComposer("Edita esta imagem: [outro efeito — desenho / sépia / moldura…]");
+    toast("Foto editada anexada de novo. Pede o próximo efeito.");
+  }
+}
+/* geração disparada por botão (variação), fora do fluxo de texto */
+function generateImageOnly(chat,opts){
+  setBusy(true);
+  var placeholder={role:"assistant",text:"",at:Date.now(),streaming:true,status:"desenhando outra variação…"};
+  chat.messages.push(placeholder);
+  renderAll();
+  abortCtrl=("AbortController" in window)?new AbortController():null;
+  runImageGeneration(chat,placeholder,opts).then(function(){
+    placeholder.streaming=false;delete placeholder.status;placeholder.imgLoading=false;
+    persistChats();setBusy(false);renderAll();composerInput.focus();
+  }).catch(function(err){
+    placeholder.streaming=false;delete placeholder.status;placeholder.imgLoading=false;
+    chat.messages=chat.messages.filter(function(x){return x!==placeholder;});
+    chat.messages.push({role:"assistant",at:Date.now(),
+      text:(err&&err.name==="AbortError")
+        ? "Geração interrompida. Toca em **↻ Fazer outra variação** quando quiser outra."
+        : "O serviço grátis de imagem não respondeu agora (limite da rede costuma ser 1 imagem a cada ~45s). "
+          +"Espera um pouquinho e toca em **↻ Fazer outra variação** de novo."});
+    persistChats();setBusy(false);renderAll();composerInput.focus();
+  });
 }
 
 /* ---------- pesquisa em tempo real (busca web geral + Wikipedia) ----------
@@ -3043,6 +3911,65 @@ function generate(chat,prefix,avoidTexts){
   var lastUser=null;
   for(var li=chat.messages.length-1;li>=0;li--)
     if(chat.messages[li].role==="user"){lastUser=chat.messages[li];break;}
+  /* ----- imagens: fazer, ler e editar (antes de criador/pesquisa) ----- */
+  var imgGenMode=!!(lastUser&&!lastUser.image&&!forceCreator&&isImageGenRequest(lastUser.text));
+  var variationGen=(!imgGenMode&&lastUser&&!lastUser.image&&isVariationRequest(lastUser.text))
+    ? lastGenMessage(chat) : null;
+  var editSource=null;
+  if(lastUser&&isEditRequest(lastUser.text))
+    editSource=lastUser.image||lastImageSource(chat);
+  var editMode=!!(lastUser&&editSource&&isEditRequest(lastUser.text));
+  var visionMode=!!(lastUser&&lastUser.image&&!editMode&&!hasKey()&&connectorOn("vision"));
+  var editNoSource=!!(lastUser&&!editMode&&!imgGenMode&&isEditRequest(lastUser.text)
+    &&/\b(foto|imagem|ela|isso)\b/.test(" "+normalizeForCompare(lastUser.text)+" "));
+  if(imgGenMode||variationGen||editMode||visionMode||editNoSource){
+    var imgJob;
+    if(editNoSource){
+      placeholder.text="Consigo editar sim ✏️ Só falta a foto: toca no **botão de imagem** aqui embaixo, "
+        +"anexa ela e manda o pedido junto (ex.: “deixa em desenho”, “preto e branco”, “muda o fundo pra praia”).";
+      imgJob=Promise.resolve(placeholder);
+    }else if(editMode){
+      placeholder.status="editando tua foto…";
+      imgJob=runImageEdit(chat,placeholder,lastUser,editSource);
+    }else if(visionMode){
+      placeholder.status="lendo tua foto…";
+      imgJob=runVisionRead(chat,placeholder,lastUser);
+    }else if(variationGen){
+      placeholder.status="desenhando outra variação…";
+      imgJob=runImageGeneration(chat,placeholder,{
+        subject:variationGen.genImage.subject,original:lastUser.text,
+        promptEn:variationGen.genImage.prompt,aspect:variationGen.genImage.aspect,
+        caption:"Outra variação de **"+(variationGen.genImage.subject||"tua imagem")+"** 🎨\n\n"
+          +"Mesmo pedido, desenho novo. **⬇ Baixar imagem** guarda, **↻ Fazer outra variação** desenha mais uma."
+      });
+    }else{
+      placeholder.status="preparando o desenho…";
+      imgJob=runImageGeneration(chat,placeholder,{
+        subject:extractImageSubject(lastUser.text),original:lastUser.text
+      });
+    }
+    renderChat(true);scrollBottom();
+    imgJob.then(function(){
+      placeholder.streaming=false;delete placeholder.status;placeholder.imgLoading=false;
+      if(config.autoVoice&&placeholder.text)speak(placeholder.text,null);
+      persistChats();setBusy(false);renderAll();composerInput.focus();
+    }).catch(function(err){
+      placeholder.streaming=false;delete placeholder.status;placeholder.imgLoading=false;
+      chat.messages=chat.messages.filter(function(m){return m!==placeholder;});
+      var aborted=err&&(err.name==="AbortError");
+      chat.messages.push({role:"assistant",at:Date.now(),
+        text:aborted
+          ? "Interrompido por ti. Manda de novo quando quiser."
+          : (editMode
+              ? "Não consegui editar essa foto agora. Tenta de novo ou pede outro efeito (desenho, preto e branco, moldura, fundo desfocado…)."
+              : visionMode
+                ? "Não consegui ler essa foto agora. Manda de novo daqui a pouco — ou pede uma edição, que eu faço aqui no aparelho."
+                : "O serviço grátis de imagem não respondeu agora — o limite costuma ser **1 imagem a cada ~45 segundos** por rede. "
+                  +"Espera um pouquinho e pede de novo que eu desenho.")});
+      persistChats();setBusy(false);renderAll();composerInput.focus();
+    });
+    return;
+  }
   var researchPromise=Promise.resolve(null);
   /* modo criador: pediu app/jogo/site/código ou ligou o botão </> */
   var creatorMode=!!(lastUser&&!lastUser.image&&isCreationRequest(lastUser.text,chat));
@@ -3288,20 +4215,9 @@ function sendMessage(rawText){
     chat.messages.push({role:"assistant",text:memoryReply,at:Date.now()});
     persistChats();renderAll();return;
   }
-  /* foto no modo grátis: avisa que ver imagem pede a chave opcional,
-     mas o chat de texto continua funcionando na hora */
-  if(image&&!hasKey()&&text==="Analisa esta imagem pra mim."){
-    chat.messages.push({role:"assistant",at:Date.now(),
-      text:"📷 Recebi a foto, mas no **modo grátis eu não consigo ver imagens** — "
-        +"análise de foto é do turbo com a **chave opcional do Gemini** (Configuração, só pra quem quiser).\n\n"
-        +"O chat de texto tá funcionando normal, sem chave nenhuma: me descreve a foto ou manda "
-        +"tua pergunta em texto que eu respondo agora."});
-    persistChats();renderAll();return;
-  }
+  /* foto: ler/editar tem fluxo próprio em generate(), com ou sem chave */
   persistChats();renderAll();
-  generate(chat,image&&!hasKey()
-    ? "📷 No modo grátis eu não consigo ver a foto (isso pede a chave opcional do Gemini em Configuração) — mas respondo tua pergunta em texto:\n\n"
-    : "");
+  generate(chat,"");
 }
 
 /* ---------- compositor ---------- */
@@ -3341,8 +4257,8 @@ function setPendingImage(dataUrl,name){
   $("attachThumb").src=dataUrl;
   $("attachName").textContent=pendingImage.name;
   $("attachNote").textContent=hasKey()
-    ? "O Neo vai analisar esta imagem junto da mensagem."
-    : "No modo grátis o Neo não vê foto (isso pede a chave opcional) — mas responde teu texto normal.";
+    ? "O Neo vai ler/editar esta imagem junto da mensagem (turbo Gemini)."
+    : "O Neo lê e edita esta imagem no modo grátis, sem chave. Pede análise ou um efeito (desenho, preto e branco, fundo pra praia…).";
   $("attachPreview").classList.add("show");
 }
 function clearPendingImage(){
@@ -3468,7 +4384,9 @@ $("exportBtn").addEventListener("click",function(){
   var md="# "+c.title+"\n\n_Conversa com o "+(config.agentName||"Neo")+"_\n\n"
     +c.messages.map(function(m){
       var who=m.role==="user"?"**Você:**":m.role==="error"?"**Erro:**":"**"+(config.agentName||"Neo")+":**";
-      return who+"\n\n"+(m.image?"_[imagem anexada]_\n\n":"")+m.text;
+      return who+"\n\n"+(m.image?"_[imagem anexada]_\n\n":"")
+        +(m.genImage&&m.genImage.url?"![imagem gerada]("+m.genImage.url+")\n\n":"")
+        +(m.editedImage?"_[foto editada no aparelho]_\n\n":"")+m.text;
     }).join("\n\n---\n\n")+"\n";
   download("neo-conversa.md",md,"text/markdown");
   toast("Conversa baixada em neo-conversa.md");
@@ -3727,7 +4645,7 @@ $("wipeBtn").addEventListener("click",function(){
   config={apiKey:"",model:"gemini-2.5-flash",agentName:"Neo",preset:"parceiro",
           system:PRESETS.parceiro.system,temperature:0.9,theme:config.theme,
           streaming:true,autoVoice:false,useMemory:true,research:true,autoLearn:true,behaviorV2:true,
-          connectors:{web:true,wiki:true,music:true,weather:true,fx:true,news:true}};
+          connectors:{web:true,wiki:true,music:true,weather:true,fx:true,news:true,imggen:true,vision:true}};
   chats=[];activeId=null;memory=[];projects=[];customConnections=[];setCreatorMode(false);
   fillConfigForm();renderAll();
   setFeedback("configFeedback","ok","Apagado. Chave, memória, conversas, projetos e conexões saíram deste aparelho — o modo grátis continua funcionando sem chave.");
@@ -3767,7 +4685,16 @@ var README=[
 "- **Guarda anti-repetição**: se a resposta sair igual ou muito",
 "  parecida com a anterior, ele descarta e tenta de novo sozinho",
 "  (outro provedor, mais criatividade) — tu nunca vê a repetida",
-"- **Analisa fotos** que tu anexa (com a chave opcional do Gemini)",
+"- **Faz imagem**: pede 'desenha um…' e ele gera de verdade",
+"  (Pollinations, grátis sem chave), com **baixar** e",
+"  **outra variação**; papel de parede vertical também",
+"- **Lê foto** anexada por visão grátis em cadeia (LLM7,",
+"  GrexLabs, FreeAPI); se nenhum responder, lê cores/luz/",
+"  texto no aparelho e avisa o limite, sem fingir que viu",
+"- **Edita foto**: efeito direto na foto, no aparelho",
+"  (desenho, preto e branco, moldura, fundo desfocado,",
+"  texto, girar…) com antes/depois; 'muda o fundo pra",
+"  praia' gera versão nova inspirada, dito honestamente",
 "- **Escuta tua voz** (microfone vira texto) e **responde falando**",
 "- **Memória**: fala “lembra que…” e ele guarda no aparelho",
 "- Biblioteca de prompts prontos (jogos, estudo, texto, código)",
@@ -3790,11 +4717,12 @@ var README=[
 "APIsFreeLLM (`api.apisfreellm.com`) → Pollinations",
 "(`text.pollinations.ai`). Se um bater no limite da",
 "rede, o Neo troca pro próximo sozinho, sem erro na tela; só",
-"avisa se todos falharem. Nesse modo ele não enxerga fotos.",
+"avisa se todos falharem. Imagem também é grátis nesse modo",
+"(fazer, ler e editar — ver acima).",
 "⚠️ São serviços de terceiros: não mande senha nem dado sensível.",
 "",
-"**Turbo com chave (opcional):** quem quiser respostas melhores,",
-"sem espera e com análise de foto pode colar a própria chave",
+"**Turbo com chave (opcional):** quem quiser respostas e",
+"leitura de foto melhores e mais estáveis pode colar a chave",
 "grátis do Gemini em **Configuração**",
 "(https://aistudio.google.com/apikey). Com chave salva, o Neo usa",
 "o Gemini; apagando a chave, volta sozinho pro modo grátis.",
@@ -3817,6 +4745,9 @@ var README=[
 "  do SearXNG (searxng.world e reservas), pra Wikipedia/",
 "  DuckDuckGo e, em música, pra Apple Music, Deezer, LRCLIB",
 "  e MusicBrainz. Clima/câmbio vão pra Open-Meteo/Frankfurter.",
+"  Pedido de imagem vai pro Pollinations; foto pra leitura",
+"  vai pro serviço de visão grátis que responder (ou Google",
+"  com a chave); edição com efeito é local, no aparelho.",
 "  Notícias são a exceção: o feed RSS do G1/BBC é lido pelo",
 "  intermediário rss2json (api.rss2json.com), que recebe só o",
 "  endereço do feed. Fora isso, tudo sai direto do aparelho.",
@@ -3835,7 +4766,10 @@ var README=[
 "(OpenAI-compatível, sem chave). Pesquisa: busca web geral",
 "(SearXNG público em cadeia) + Wikipedia/DuckDuckGo + fontes",
 "de música (Apple Music, Deezer, LRCLIB, MusicBrainz).",
-"Conexões: Open-Meteo (clima), Frankfurter (câmbio), RSS",
+"Imagens: Pollinations image (gerar), visão grátis em cadeia",
+"(LLM7/GrexLabs/FreeAPI) + OCR/cores locais, edição via",
+"canvas no aparelho. Conexões: Open-Meteo (clima),",
+"Frankfurter (câmbio), RSS",
 "público via rss2json (notícias) e APIs do usuário (GET/POST",
 "JSON, chave só no aparelho). Criador: HTML completo num",
 "arquivo só, prévia em iframe isolado, projetos no aparelho.",
