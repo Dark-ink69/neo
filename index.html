@@ -28,15 +28,16 @@
    Conexões: web/Wikipedia/música/clima/câmbio/notícias
    grátis sem chave + conexão personalizada (API do usuário,
    chave só no aparelho).
-   Ponte Neo <-> Gunko: monta mensagem pro Gunko (escrita
-   pelo usuário ou rascunhada pelo Neo a partir da conversa)
-   pra copiar/compartilhar e colar no Muse — o Neo NÃO
-   envia sozinho pra dentro do Muse. Gunko -> Neo usa o
-   mesmo cérebro grátis, compartilhando os limites.
+   Gunko: uma conversa só (histórico no aparelho), campo de
+   escrever e um botão Enviar que abre o compartilhamento
+   do celular com o texto pronto — o Neo NÃO entra sozinho
+   no Muse; quem confirma é o usuário. Colar resposta do
+   Gunko guarda a resposta no histórico. Gunko -> Neo usa
+   o mesmo cérebro grátis, compartilhando os limites.
    Testador de projetos: roda o projeto na prévia isolada com
    espião injetado (erros/console/recursos/overflow/cliques
    seguros) e monta relatório de bugs; "Avisar o Gunko"
-   leva o relatório pra Ponte (copiar/compartilhar).
+   usa o mesmo Enviar de um toque da conversa com o Gunko.
    Comportamento: parceiro direto estilo Gunko + guarda
    anti-repetição (resposta igual/parecida com as últimas é
    descartada e ele tenta de novo: outro provedor, temperatura
@@ -420,22 +421,57 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
 .preview-note{font-size:12px;color:var(--faint);padding:7px 14px calc(7px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));text-align:center}
 
 
-/* ponte com o Gunko */
+/* conversa com o Gunko: uma tela só, escrever e enviar */
 .side-link.bridge-link{border-color:var(--user-line);
   background:linear-gradient(135deg,rgba(34,211,238,.14),rgba(139,92,246,.18));font-weight:800}
-.bridge-dirs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-@media(max-width:560px){.bridge-dirs{grid-template-columns:1fr}}
-.bridge-dir{border:1px solid var(--line);background:var(--panel);border-radius:15px;padding:14px 15px}
-.bridge-dir b{display:block;font-family:Sora,sans-serif;font-size:14.5px;margin-bottom:5px}
-.bridge-dir span{display:block;font-size:13px;color:var(--muted);line-height:1.5}
-.bridge-dir span b{display:inline;font-family:inherit;font-size:13px;color:var(--text)}
-.chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.toggle-chip{min-height:44px;padding:8px 15px;border-radius:999px;border:1px solid var(--line);
-  background:var(--panel);font-weight:700;font-size:13.5px;color:var(--muted)}
-.toggle-chip[aria-pressed="true"]{color:#fff;background:var(--grad);border-color:transparent}
-.bridge-count{font-size:12px;color:var(--faint);text-align:right;margin-top:5px;
-  font-family:"IBM Plex Mono",monospace}
 #bridgeOverlay{z-index:95}
+.bridge-sheet{height:min(94dvh,880px);display:flex;flex-direction:column;overflow:hidden}
+.bridge-head{display:flex;align-items:center;gap:11px;padding:14px 0 10px}
+.bridge-head .bh-t{flex:1;min-width:0}
+.bridge-head h2{font-size:20px;line-height:1.15}
+.bridge-head p{margin:2px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45}
+.gunko-av{width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center;
+  font-family:Sora,sans-serif;font-weight:800;font-size:19px;color:#fff;
+  background:linear-gradient(135deg,#f59e0b,#e11d48);box-shadow:0 8px 22px rgba(225,29,72,.3)}
+.bridge-history{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;
+  padding:14px 2px;border-top:1px solid var(--line);scroll-behavior:smooth}
+.bridge-empty{margin:auto;text-align:center;color:var(--muted);max-width:38ch;padding:20px 8px}
+.bridge-empty b{display:block;font-family:Sora,sans-serif;color:var(--text);font-size:17px;margin-bottom:6px}
+.g-msg{display:flex;gap:8px;align-items:flex-end;animation:rise .3s ease both}
+.g-msg.me{flex-direction:row-reverse}
+.g-av{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;
+  font-family:Sora,sans-serif;font-weight:800;font-size:12px;color:#fff}
+.g-av.gunko{background:linear-gradient(135deg,#f59e0b,#e11d48)}
+.g-av.me{background:var(--grad)}
+.g-bubble{max-width:min(86%,560px);padding:11px 14px;border-radius:19px;overflow-wrap:anywhere;
+  white-space:pre-wrap;box-shadow:var(--shadow);font-size:15px;line-height:1.5}
+.g-msg.gunko .g-bubble{background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:7px}
+.g-msg.me .g-bubble{background:var(--user-bg);border:1px solid var(--user-line);border-bottom-right-radius:7px}
+.g-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:7px;
+  font-size:11.5px;color:var(--faint);white-space:normal}
+.g-meta button{min-height:32px;padding:3px 11px;border-radius:999px;border:1px solid var(--line);
+  background:transparent;color:var(--muted);font-size:12px;font-weight:700}
+.g-meta button:hover{color:var(--text);border-color:var(--accent)}
+.bridge-paste{display:none;border-top:1px solid var(--line);padding-top:12px}
+.bridge-paste.open{display:block}
+.bridge-paste textarea{min-height:96px}
+.bridge-paste .sheet-actions{margin-top:10px}
+.bridge-foot{border-top:1px solid var(--line);padding-top:11px}
+.bridge-paste-btn{width:100%;min-height:46px;border-radius:13px;border:1px dashed var(--line);
+  background:transparent;color:var(--muted);font-weight:700;font-size:14px;margin-bottom:9px}
+.bridge-paste-btn:hover{color:var(--text);border-color:var(--accent)}
+.bridge-composer{display:flex;gap:8px;align-items:flex-end;background:var(--panel);
+  border:1px solid var(--line);border-radius:20px;padding:7px;transition:border-color .18s,box-shadow .18s}
+.bridge-composer:focus-within{border-color:var(--accent);box-shadow:var(--glow)}
+.bridge-composer textarea{flex:1;min-width:0;background:transparent;border:0;outline:0;resize:none;
+  max-height:130px;min-height:44px;padding:11px 7px;font-size:16px;line-height:1.45}
+.bridge-composer textarea::placeholder{color:var(--faint)}
+.bridge-send{flex:0 0 auto;min-height:48px;padding:0 20px;border:0;border-radius:15px;
+  background:var(--grad);color:#fff;font-weight:800;font-size:15.5px;
+  box-shadow:0 8px 22px rgba(80,110,246,.4);transition:transform .15s,filter .15s}
+.bridge-send:hover{filter:brightness(1.1)} .bridge-send:active{transform:scale(.96)}
+.bridge-send:disabled{opacity:.55}
+@media (prefers-reduced-motion:reduce){.g-msg{animation:none}.bridge-history{scroll-behavior:auto}}
 
 /* testador de projetos */
 .tester-overlay{position:fixed;inset:0;z-index:80;background:var(--bg);display:none;flex-direction:column}
@@ -503,7 +539,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
       <button class="side-link" id="openCreatorBtn" type="button">&lt;/&gt; Criar app / jogo</button>
       <button class="side-link" id="openProjectsBtn" type="button">▣ Meus projetos <span class="badge" id="projectsBadge" style="display:none">0</span></button>
       <button class="side-link" id="openConnectionsBtn" type="button">⬡ Conexões <span class="badge" id="connectionsBadge" style="display:none">0</span></button>
-      <button class="side-link bridge-link" id="openBridgeBtn" type="button">⇄ Ponte com o Gunko</button>
+      <button class="side-link bridge-link" id="openBridgeBtn" type="button">💬 Gunko</button>
       <button class="side-link" id="openPromptsBtn" type="button">✦ Biblioteca de prompts</button>
       <button class="side-link" id="openMemoryBtn" type="button">◉ Memória do Neo <span class="badge" id="memoryBadge" style="display:none">0</span></button>
       <button class="side-link" id="openConfigBtn" type="button">⚙ Configuração</button>
@@ -688,7 +724,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
       <button class="btn primary" id="saveConfigBtn" type="button">Salvar</button>
     </div>
     <div class="sheet-actions">
-      <button class="btn danger" id="wipeBtn" type="button">Apagar tudo (chave, memória, conversas, projetos e conexões)</button>
+      <button class="btn danger" id="wipeBtn" type="button">Apagar tudo (chave, memória, conversas, Gunko, projetos e conexões)</button>
     </div>
   </div>
 </div>
@@ -739,7 +775,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
       ele altera o mesmo projeto, sem começar do zero.
       E tem o <b>🧪 Testador</b>: o Neo <b>entra no projeto</b>, roda ele na prévia isolada,
       clica nos botões com segurança, captura erros e monta um <b>relatório de bugs</b>
-      que tu pode <b>avisar o Gunko</b> pela ponte (copiando/compartilhando).</p>
+      que tu pode <b>avisar o Gunko</b> com um toque em <b>Avisar o Gunko</b>.</p>
     <div class="sheet-actions">
       <button class="btn primary" id="newProjectBtn" type="button">&lt;/&gt; Pedir um app/jogo novo</button>
       <button class="btn" id="exampleProjectBtn" type="button">▶ Testar joguinho de exemplo</button>
@@ -840,87 +876,37 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
 </div>
 
 
-<!-- ===== Ponte Neo <-> Gunko ===== -->
+<!-- ===== Gunko: uma conversa só ===== -->
 <div class="overlay" id="bridgeOverlay" role="dialog" aria-modal="true" aria-labelledby="bridgeTitle">
-  <div class="sheet">
-    <div class="sheet-head">
-      <h2 id="bridgeTitle">⇄ Ponte Neo ↔ Gunko</h2>
+  <div class="sheet bridge-sheet">
+    <div class="bridge-head">
+      <div class="gunko-av" aria-hidden="true">G</div>
+      <div class="bh-t">
+        <h2 id="bridgeTitle">Gunko</h2>
+        <p>O Neo não entra sozinho no Muse; enviar abre o compartilhamento pra tu confirmar no Gunko.</p>
+      </div>
       <button class="icon-btn" type="button" data-close="bridgeOverlay" aria-label="Fechar">✕</button>
     </div>
-    <p class="body">Aqui tu prepara uma mensagem pro <b>Gunko</b> (teu assistente no Muse)
-      a partir do Neo — escrita por ti ou <b>montada pelo Neo a partir da conversa</b>.</p>
-    <div class="bridge-dirs">
-      <div class="bridge-dir">
-        <b>Neo → Gunko</b>
-        <span>O Neo <b>não envia sozinho pra dentro do Muse</b> — ele não tem acesso lá.
-          A mensagem sai daqui quando <b>tu copia ou compartilha</b> e cola na conversa com o Gunko.
-          O que vai é <b>só o texto da caixa “mensagem pronta”</b>, do jeito que tu deixar ela.</span>
-      </div>
-      <div class="bridge-dir">
-        <b>Gunko → Neo</b>
-        <span>Quando tu pede pro Gunko <b>“pergunta pro Neo”</b>, ele chama o <b>mesmo cérebro
-          grátis</b> daqui (FLM → LLM7 → APIsFreeLLM → Pollinations), então os dois
-          <b>compartilham os limites</b> desses serviços. Da rede dele pode falhar por limite/IP;
-          aqui no teu celular é a rede que costuma responder.</span>
+
+    <div class="bridge-history" id="bridgeHistory" aria-live="polite" aria-label="Conversa com o Gunko"></div>
+
+    <div class="bridge-paste" id="bridgePaste">
+      <label for="bridgePasteInput" style="display:block;font-weight:700;font-size:14px;margin-bottom:7px">Cola a resposta do Gunko</label>
+      <textarea class="input" id="bridgePasteInput" placeholder="Cola aqui o que o Gunko respondeu…"></textarea>
+      <div class="sheet-actions">
+        <button class="btn" id="bridgePasteCancel" type="button">Cancelar</button>
+        <button class="btn primary" id="bridgePasteSave" type="button">Adicionar resposta</button>
       </div>
     </div>
 
-    <div class="field">
-      <label>Tipo de mensagem</label>
-      <div class="chip-row" id="bridgeTypeRow" role="group" aria-label="Tipo de mensagem">
-        <button class="toggle-chip" type="button" data-bridge-type="pergunta" aria-pressed="true">❓ Pergunta</button>
-        <button class="toggle-chip" type="button" data-bridge-type="pedido" aria-pressed="false">🙏 Pedido</button>
-        <button class="toggle-chip" type="button" data-bridge-type="resumo" aria-pressed="false">📝 Resumo da conversa</button>
-        <button class="toggle-chip" type="button" data-bridge-type="recado" aria-pressed="false">💬 Recado</button>
-      </div>
-    </div>
-    <div class="field">
-      <label for="bridgeIdea">O que tu quer mandar pro Gunko?</label>
-      <textarea class="input" id="bridgeIdea"
-        placeholder="Escreve tua ideia do teu jeito — ex.: pergunta pra ele como deixo o salto do meu jogo mais gostoso, usando o que a gente conversou aqui"></textarea>
-      <div class="hint">Pode escrever torto mesmo: o Neo arruma. Ou deixa vazio e pede um resumo da conversa.</div>
-    </div>
-    <div class="field">
-      <label>Anexar na mensagem pronta (opcional)</label>
-      <div class="chip-row">
-        <button class="toggle-chip" type="button" id="bridgeAttachChat" aria-pressed="false">Últimas mensagens da conversa</button>
-        <button class="toggle-chip" type="button" id="bridgeAttachMemory" aria-pressed="false">Notas da memória do Neo</button>
-      </div>
-      <div class="hint">Desligado = não anexa. Ligado = entra no texto final, visível pra tu revisar antes de copiar.
-        Nada além do texto final sai do aparelho nessa etapa.</div>
-    </div>
-    <div class="sheet-actions">
-      <button class="btn primary" id="bridgeDraftBtn" type="button">✦ Neo, monta a partir da conversa</button>
-      <button class="btn" id="bridgeLocalBtn" type="button">Montar sem IA</button>
-    </div>
-    <p class="body" style="font-size:13px">🔒 “Neo, monta” manda pro cérebro atual
-      (cadeia grátis, ou Gemini se tua chave estiver salva) a tua ideia, o trecho recente
-      desta conversa e — se “Usar a memória” estiver ligado na Configuração — tuas notas de memória,
-      igual numa resposta normal. <b>Nada vai pro Gunko nessa etapa.</b>
-      “Montar sem IA” é só aqui no aparelho, sem mandar nada pra ninguém.</p>
-
-    <div class="field">
-      <label for="bridgeOutput">Mensagem pronta pra colar no Gunko</label>
-      <textarea class="input" id="bridgeOutput" style="min-height:170px"
-        placeholder="A mensagem pronta aparece aqui. Dá pra editar antes de copiar/compartilhar."></textarea>
-      <div class="bridge-count" id="bridgeCount">0 caracteres</div>
-    </div>
     <div class="feedback" id="bridgeFeedback" role="status"></div>
-    <div class="sheet-actions">
-      <button class="btn primary" id="bridgeCopyBtn" type="button">📋 Copiar mensagem</button>
-      <button class="btn" id="bridgeShareBtn" type="button">↗ Compartilhar</button>
-      <button class="btn" id="bridgeDownloadBtn" type="button">⬇ Baixar .txt</button>
-    </div>
-    <p class="body" style="font-size:13px">Depois de copiar/compartilhar, cola na conversa com o Gunko.
-      É assim que o aviso chega nele — o Neo não finge envio automático.</p>
 
-    <div class="field">
-      <label for="bridgeReturn">Ele respondeu? Cola a resposta do Gunko aqui</label>
-      <textarea class="input" id="bridgeReturn"
-        placeholder="Cola aqui o que o Gunko respondeu e o Neo continua a partir disso…"></textarea>
-    </div>
-    <div class="sheet-actions">
-      <button class="btn" id="bridgeReturnBtn" type="button">↩ Trazer pro chat e o Neo continua</button>
+    <div class="bridge-foot">
+      <button class="bridge-paste-btn" id="bridgePasteBtn" type="button">📋 Colar resposta do Gunko</button>
+      <form class="bridge-composer" id="bridgeForm">
+        <textarea id="bridgeInput" rows="1" placeholder="Mensagem pro Gunko…" aria-label="Mensagem pro Gunko"></textarea>
+        <button class="bridge-send" id="bridgeSendBtn" type="submit">Enviar</button>
+      </form>
     </div>
   </div>
 </div>
@@ -945,11 +931,11 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
         confere tela em branco, recursos que falharam e vazamento pra fora da tela do celular,
         e <b style="color:var(--text)">clica nos botões seguros</b> pra ver quem não responde.
         O código não sai do aparelho. O relatório só chega no Gunko quando
-        <b style="color:var(--text)">tu copia/compartilha</b> ele pela ponte — sem envio automático fingido.</p>
+        <b style="color:var(--text)">tu confirma no compartilhamento</b> — sem envio automático fingido.</p>
       <ul class="tester-log" id="testerLog"></ul>
       <div class="tester-report" id="testerReport"></div>
       <div class="tester-actions" id="testerActions" style="display:none">
-        <button class="btn primary" id="testerNotifyBtn" type="button">⇄ Avisar o Gunko</button>
+        <button class="btn primary" id="testerNotifyBtn" type="button">💬 Avisar o Gunko</button>
         <button class="btn" id="testerFixBtn" type="button">✎ Pedir correção ao Neo</button>
         <button class="btn" id="testerCopyBtn" type="button">📋 Copiar relatório</button>
         <button class="btn" id="testerDownloadBtn" type="button">⬇ Baixar relatório</button>
@@ -1014,17 +1000,18 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
       (nome, URL, método GET/POST, chave opcional e o que ela faz):
       ele testa na hora, chama quando for relevante e responde com o retorno.
       A chave fica <b>só no aparelho</b> e só é enviada pra URL que tu cadastrou.</p>
-    <p class="body">E tem a <b>⇄ Ponte com o Gunko</b> e o <b>🧪 Testador de projetos</b>.
-      Na ponte, tu escreve ou o Neo <b>monta a partir da conversa</b> uma mensagem pro Gunko
-      (teu assistente no Muse) pra <b>copiar/compartilhar e colar lá</b> — o Neo
-      <b>não envia sozinho pra dentro do Muse</b>, e o que sai é só o texto que tu revisar.
+    <p class="body">E tem a <b>conversa com o Gunko</b> e o <b>🧪 Testador de projetos</b>.
+      Com o Gunko é uma tela só, igual conversa: escreve, toca em <b>Enviar</b> e abre o
+      compartilhamento do celular com o texto pronto — tu escolhe o Muse e confirma.
+      O Neo <b>não entra sozinho no Muse</b> e não finge envio automático.
+      Quando o Gunko responder, toca em <b>Colar resposta do Gunko</b> e a resposta entra no histórico.
       No sentido contrário, quando o Gunko pergunta ao Neo, ele usa o <b>mesmo cérebro grátis</b>
       daqui, <b>compartilhando os limites</b> — da rede dele pode falhar por limite/IP.
       No testador, o Neo <b>entra nos projetos</b> do Modo Criador (e em HTML colado/importado),
       roda na prévia isolada capturando <b>erros, console, recursos falhos, tela em branco,
       vazamento no celular e botão sem resposta</b>, e monta um <b>relatório de bugs</b> honesto —
       se não achar nada, diz que não achou nesses testes, sem inventar.
-      O botão <b>Avisar o Gunko</b> leva o relatório pra ponte pra tu copiar/compartilhar.</p>
+      O botão <b>Avisar o Gunko</b> manda o relatório pelo mesmo Enviar de um toque.</p>
     <p class="body">Pra virar teu app no GitHub: cria um repositório, sobe este
       <span class="mono">index.html</span> e o <span class="mono">README.md</span> abaixo,
       e ativa <b>Settings → Pages</b>. O link que o GitHub gera é o Neo — dá pra
@@ -1039,7 +1026,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
       pra Wikipedia/DuckDuckGo, em pergunta de música pras fontes de música, e nas conexões de clima/câmbio pros serviços delas (Open-Meteo, Frankfurter).
       Pedido de imagem vai pro Pollinations (image.pollinations.ai); foto anexada pra leitura vai pro serviço de visão grátis que responder
       (LLM7, GrexLabs ou FreeAPI) ou pro Google com a chave — edição com efeito é local, no aparelho, e a foto não sai daqui.
-      Notícias são a exceção: o feed RSS público do G1/BBC é lido pelo intermediário rss2json (api.rss2json.com), que recebe só o endereço do feed — não tua pergunta nem teus dados. Numa conexão personalizada, tua pergunta (e a chave dela, se tiver) vai só pra URL que tu cadastrou. Projetos criados e conexões ficam guardados no aparelho; a prévia roda isolada, sem acesso a conversas, memória ou chaves. Na ponte, “montar sem IA” e o testador rodam só no aparelho (o código testado não sai daqui); “Neo, monta” envia ideia + trecho da conversa (+ memória, se ligada) pro cérebro atual, igual numa resposta; e a mensagem/relatório pro Gunko só sai quando tu copia, compartilha ou baixa — vai só o texto revisado por ti. Fora as notícias, tudo sai direto do aparelho, sem intermediário. Por isso: nada de senha, código ou dado sensível no modo grátis.</p>
+      Notícias são a exceção: o feed RSS público do G1/BBC é lido pelo intermediário rss2json (api.rss2json.com), que recebe só o endereço do feed — não tua pergunta nem teus dados. Numa conexão personalizada, tua pergunta (e a chave dela, se tiver) vai só pra URL que tu cadastrou. Projetos criados e conexões ficam guardados no aparelho; a prévia roda isolada, sem acesso a conversas, memória ou chaves. A conversa com o Gunko e o testador rodam só no aparelho (o código testado não sai daqui); a mensagem/relatório pro Gunko só sai quando tu confirma no compartilhamento (ou cola o texto copiado) — vai só o texto da mensagem, sem tua conversa nem tua memória junto. Fora as notícias, tudo sai direto do aparelho, sem intermediário. Por isso: nada de senha, código ou dado sensível no modo grátis.</p>
     <div class="readme" id="readmeBox"></div>
     <div class="sheet-actions">
       <button class="btn" id="copyReadmeBtn" type="button">Copiar README</button>
@@ -1065,7 +1052,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
 (function(){
 "use strict";
 var LS_CONFIG="neo.config",LS_CHATS="neo.chats",LS_ACTIVE="neo.active",LS_MEMORY="neo.memory",
-    LS_PROJECTS="neo.projects",LS_CONNECTIONS="neo.connections";
+    LS_PROJECTS="neo.projects",LS_CONNECTIONS="neo.connections",LS_BRIDGE="neo.gunkoChat";
 
 var PRESETS={
   parceiro:{label:"Parceiro direto",
@@ -1079,7 +1066,7 @@ var PRESETS={
 var ANTI_REPEAT_RULE="\n\nRegra anti-repetição (vale sempre): nunca repita uma resposta, frase ou abertura que você já usou nesta conversa. Cada resposta tem que avançar a conversa: responda à última mensagem do usuário, varie as palavras e o começo, e se já respondeu algo parecido, diga só o que é novo ou pergunte o que ele quer aprofundar.";
 var THINK_RULE="\n\nAntes de responder, pense em silêncio: entenda exatamente o que foi pedido, confira conta e fato antes de afirmar, e responda só a parte nova. Se for pergunta de fato e você não tiver certeza, diga que não tem certeza em vez de chutar. Nunca invente nome, número, data ou fonte."
   +"\n\nREGRA DURA ANTI-INVENÇÃO (vale sempre): só afirme artista, autor, ano, data ou qualquer fato se ele estiver literalmente num trecho de fonte pesquisada nesta conversa ou tiver sido dito pelo usuário. Sem fonte confirmando, diga \"não achei confirmação\", mostre o que achou e peça mais detalhe — nunca complete com chute, nunca transforme um nome parecido em outro (ex.: não acrescente \"MC\", sobrenome ou ano que a fonte não mostra). Se o usuário corrigir você, a correção dele é fato prioritário: aceite, não contradiga com invenção e use a correção nas próximas respostas.";
-var BRIDGE_RULE="\n\nPONTE COM O GUNKO (vale sempre): o Gunko é o outro assistente do usuário, no Muse. Você NÃO consegue enviar mensagem pra ele nem pra dentro do Muse sozinho, e nunca deve fingir que enviou, avisou ou falou com ele. Se o usuário pedir pra mandar/perguntar/avisar algo ao Gunko, diga pra abrir a Ponte com o Gunko no menu (ou tocar em Mandar pro Gunko numa resposta): lá a mensagem é montada pra ele copiar/compartilhar e colar no Muse. Se o usuário colar aqui uma resposta do Gunko, continue a partir dela normalmente. Quando o Gunko pergunta ao Neo, ele usa o mesmo cérebro grátis (FLM, LLM7, APIsFreeLLM, Pollinations), compartilhando os limites; da rede dele pode falhar por limite/IP. TESTADOR: você consegue entrar nos projetos do Modo Criador (e em HTML colado/importado) pelo botão Testar e procurar bugs em Meus projetos: roda na prévia isolada, captura erros/console/recursos/overflow e clica nos botões seguros, gerando relatório que o usuário pode avisar o Gunko pela ponte copiando/compartilhando — também sem envio automático.";
+var BRIDGE_RULE="\n\nCONVERSA COM O GUNKO (vale sempre): o Gunko é o outro assistente do usuário, no Muse. Você NÃO consegue enviar mensagem pra ele nem pra dentro do Muse sozinho, e nunca deve fingir que enviou, avisou ou falou com ele. Se o usuário pedir pra mandar/perguntar/avisar algo ao Gunko, diga pra abrir o Gunko no menu (ou tocar em Mandar pro Gunko numa resposta): é uma conversa só — ele escreve, toca em Enviar e confirma no compartilhamento do celular escolhendo o Muse; a resposta do Gunko ele cola de volta no botão Colar resposta do Gunko. Se o usuário colar aqui uma resposta do Gunko, continue a partir dela normalmente. Quando o Gunko pergunta ao Neo, ele usa o mesmo cérebro grátis (FLM, LLM7, APIsFreeLLM, Pollinations), compartilhando os limites; da rede dele pode falhar por limite/IP. TESTADOR: você consegue entrar nos projetos do Modo Criador (e em HTML colado/importado) pelo botão Testar e procurar bugs em Meus projetos: roda na prévia isolada, captura erros/console/recursos/overflow e clica nos botões seguros, gerando relatório que o usuário avisa o Gunko com um toque em Avisar o Gunko — também sem envio automático.";
 function retryInstruction(n,avoid){
   var openings=(avoid||[]).map(function(t){
     return normalizeForCompare(t).split(" ").slice(0,6).join(" ");
@@ -1393,7 +1380,7 @@ function welcomeHTML(){
     +'<h1>E aí, eu sou o <em>'+name+'</em>.</h1>'
     +'<p>Teu agente de IA pessoal — e eu <b style="color:var(--text)">já venho pronto</b>: '
     +'é só mandar mensagem aqui embaixo, <b style="color:var(--text)">sem chave, sem cadastro, sem configurar nada</b>. '
-    +'Converso, <b style="color:var(--text)">faço, leio e edito imagens</b>, <b style="color:var(--text)">programo apps e jogos completos</b> que tu testa aqui dentro, <b style="color:var(--text)">pesquiso na web</b> e uso <b style="color:var(--text)">conexões</b> (clima, câmbio, notícias, música e até tua API), escuto tua voz, respondo falando, <b style="color:var(--text)">entro nos teus projetos pra testar e procurar bugs</b> e monto mensagem pra <b style="color:var(--text)">ponte com o Gunko</b>.</p>'
+    +'Converso, <b style="color:var(--text)">faço, leio e edito imagens</b>, <b style="color:var(--text)">programo apps e jogos completos</b> que tu testa aqui dentro, <b style="color:var(--text)">pesquiso na web</b> e uso <b style="color:var(--text)">conexões</b> (clima, câmbio, notícias, música e até tua API), escuto tua voz, respondo falando, <b style="color:var(--text)">entro nos teus projetos pra testar e procurar bugs</b> e falo com o <b style="color:var(--text)">Gunko</b> numa conversa só, escrever e enviar.</p>'
     +'<p style="font-size:13.5px">'
     +(hasKey()
       ? 'Turbo ligado com tua chave do Gemini: respostas e leitura de foto melhores e mais estáveis.'
@@ -1411,7 +1398,7 @@ function welcomeHTML(){
     +'<button class="chip-btn" type="button" id="welcomeProjectsBtn">▣ Meus projetos'
     +(projects.length?" ("+projects.length+")":"")+'</button>'
     +'<button class="chip-btn" type="button" id="welcomeConnectionsBtn">⬡ Conexões</button>'
-    +'<button class="chip-btn" type="button" id="welcomeBridgeBtn">⇄ Ponte com o Gunko</button>'
+    +'<button class="chip-btn" type="button" id="welcomeBridgeBtn">💬 Gunko</button>'
     +'<button class="chip-btn" type="button" id="welcomeTesterBtn">🧪 Testador de projetos</button>'
     +"</div></section>";
   return html;
@@ -1490,7 +1477,7 @@ function messageHTML(m,index,chat){
         if(isLastAssistant&&!busy)
           meta+='<button class="meta-btn" type="button" data-regen="1">↻ Regenerar</button>';
         if(!busy)
-          meta+='<button class="meta-btn" type="button" data-bridge-msg="'+index+'">⇄ Mandar pro Gunko</button>';
+          meta+='<button class="meta-btn" type="button" data-bridge-msg="'+index+'">💬 Mandar pro Gunko</button>';
       }
     }
     if(isUser&&!busy){
@@ -1567,7 +1554,7 @@ function wireMessageButtons(c){
     b.addEventListener("click",function(){
       var m=c.messages[Number(b.getAttribute("data-bridge-msg"))];
       if(!m)return;
-      openBridge({type:"pedido",
+      openBridge({
         idea:"Quero tua ajuda/opinião sobre isto que o Neo me respondeu:\n\n"+String(m.text||"").slice(0,2500)});
     });
   });
@@ -4856,14 +4843,14 @@ $("wipeBtn").addEventListener("click",function(){
     var self=this;
     setTimeout(function(){
       self.dataset.armed="";
-      self.textContent="Apagar tudo (chave, memória, conversas, projetos e conexões)";
+      self.textContent="Apagar tudo (chave, memória, conversas, Gunko, projetos e conexões)";
     },3500);
     return;
   }
   this.dataset.armed="";
-  this.textContent="Apagar tudo (chave, memória, conversas, projetos e conexões)";
+  this.textContent="Apagar tudo (chave, memória, conversas, Gunko, projetos e conexões)";
   try{
-    [LS_CONFIG,LS_CHATS,LS_ACTIVE,LS_MEMORY,LS_PROJECTS,LS_CONNECTIONS,
+    [LS_CONFIG,LS_CHATS,LS_ACTIVE,LS_MEMORY,LS_PROJECTS,LS_CONNECTIONS,LS_BRIDGE,
      "meuAgenteIA.config","meuAgenteIA.chats","meuAgenteIA.active"]
      .forEach(function(k){localStorage.removeItem(k);});
   }catch(e){}
@@ -4871,9 +4858,9 @@ $("wipeBtn").addEventListener("click",function(){
           system:PRESETS.parceiro.system,temperature:0.9,theme:config.theme,
           streaming:true,autoVoice:false,useMemory:true,research:true,autoLearn:true,behaviorV2:true,
           connectors:{web:true,wiki:true,music:true,weather:true,fx:true,news:true,imggen:true,vision:true}};
-  chats=[];activeId=null;memory=[];projects=[];customConnections=[];setCreatorMode(false);
+  chats=[];activeId=null;memory=[];projects=[];customConnections=[];bridgeHistory=[];renderBridgeHistory();setCreatorMode(false);
   fillConfigForm();renderAll();
-  setFeedback("configFeedback","ok","Apagado. Chave, memória, conversas, projetos e conexões saíram deste aparelho — o modo grátis continua funcionando sem chave.");
+  setFeedback("configFeedback","ok","Apagado. Chave, memória, conversas, conversa com o Gunko, projetos e conexões saíram deste aparelho — o modo grátis continua funcionando sem chave.");
 });
 
 /* ---------- sobre / GitHub ---------- */
@@ -4898,17 +4885,18 @@ var README=[
 "- **Conexões** prontas grátis sem chave, com liga/desliga:",
 "  busca web, Wikipedia, música, **clima (Open-Meteo)**,",
 "  **câmbio (Frankfurter/BCE)** e **notícias (G1 via RSS)**",
-"- **Ponte com o Gunko**: escreve ou o Neo monta a partir da",
-"  conversa uma mensagem pro Gunko (Muse) pra copiar/",
-"  compartilhar e colar lá — o Neo **não envia sozinho** pra",
-"  dentro do Muse; Gunko -> Neo usa o mesmo cérebro grátis,",
-"  compartilhando os limites (pode falhar por limite/IP lá)",
+"- **Gunko**: uma conversa só, igual chat — escreve, toca",
+"  em **Enviar** e abre o compartilhamento do celular com",
+"  o texto pronto pra confirmar no Muse; a resposta dele",
+"  entra com **Colar resposta do Gunko**. O Neo **não entra",
+"  sozinho** no Muse; Gunko -> Neo usa o mesmo cérebro",
+"  grátis, compartilhando os limites (pode falhar lá)",
 "- **Testador de projetos**: o Neo entra nos projetos (e em",
 "  HTML colado/importado), roda na prévia isolada capturando",
 "  erros/console/recursos falhos/tela em branco/overflow e",
 "  clicando nos botões seguros; gera **relatório de bugs**",
-"  honesto com **Avisar o Gunko** pela ponte (copiar/",
-"  compartilhar) e **Pedir correção ao Neo** no mesmo projeto",
+"  honesto com **Avisar o Gunko** (mesmo Enviar de um toque)",
+"  e **Pedir correção ao Neo** no mesmo projeto",
 "- **Conexão personalizada**: cadastra tua API (nome, URL,",
 "  GET/POST, chave opcional, descrição), testa na hora e o Neo",
 "  chama sozinho quando a pergunta tiver a ver",
@@ -5006,10 +4994,10 @@ var README=[
 "(LLM7/GrexLabs/FreeAPI) + OCR/cores locais, edição via",
 "canvas no aparelho. Conexões: Open-Meteo (clima),",
 "Frankfurter (câmbio), RSS",
-"público via rss2json (notícias). Ponte/testador: montar",
-"sem IA e testar são locais; relatório/mensagem pro Gunko",
-"só sai copiado/compartilhado pelo usuário, só o texto",
-"revisado. APIs do usuário (GET/POST",
+"público via rss2json (notícias). Gunko/testador: histórico",
+"e teste são locais; relatório/mensagem pro Gunko só sai",
+"quando o usuário confirma no compartilhamento (ou cola o",
+"texto copiado), só o texto da mensagem. APIs (GET/POST",
 "JSON, chave só no aparelho). Criador: HTML completo num",
 "arquivo só, prévia em iframe isolado, projetos no aparelho.",
 "Turbo opcional:",
@@ -5030,87 +5018,100 @@ $("downloadReadmeBtn").addEventListener("click",function(){
 });
 
 /* ============================================================
-   PONTE NEO <-> GUNKO + TESTADOR DE PROJETOS
-   Ponte: o Neo monta a mensagem (usuário escreve ou o Neo
-   rascunha a partir da conversa) pra copiar/compartilhar e
-   colar no Muse. O Neo NÃO envia sozinho pra dentro do
-   Muse e nunca finge que enviou. Gunko -> Neo usa o mesmo
-   cérebro grátis, compartilhando os limites (pode falhar
-   por limite/IP da rede dele).
+   GUNKO (UMA CONVERSA SÓ) + TESTADOR DE PROJETOS
+   Gunko: histórico guardado no aparelho, campo de escrever
+   e um botão Enviar. Enviar guarda a mensagem no histórico
+   e abre direto o compartilhamento do celular com o texto
+   pronto (sem compartilhar, copia e avisa pra colar).
+   O Neo NÃO entra sozinho no Muse e nunca finge que
+   enviou: quem confirma é o usuário. Colar resposta do
+   Gunko lê a área de transferência quando permitido ou
+   abre um campo único de colar; a resposta entra no
+   histórico como mensagem do Gunko. Gunko -> Neo usa o
+   mesmo cérebro grátis, compartilhando os limites.
    Testador: roda o projeto na prévia isolada com um espião
    injetado no HTML (erros, console, recursos, overflow,
    cliques seguros) e monta relatório honesto, sem inventar
-   bug. "Avisar o Gunko" leva o relatório pra ponte.
+   bug. "Avisar o Gunko" usa o mesmo Enviar de um toque.
    ============================================================ */
-var bridgeType="pergunta",bridgeBusy=false;
-function bridgeChatExcerpt(limit){
-  var c=activeChat();
-  if(!c)return "";
-  return c.messages.filter(function(m){
-    return (m.role==="user"||m.role==="assistant")&&!m.streaming&&m.text;
-  }).slice(-(limit||6)).map(function(m){
-    return (m.role==="user"?"Eu: ":"Neo: ")+String(m.text).slice(0,900);
-  }).join("\n\n").slice(0,7000);
+var bridgeHistory=loadJSON(LS_BRIDGE,[]);
+if(!Array.isArray(bridgeHistory))bridgeHistory=[];
+var bridgeSending=false;
+function persistBridge(){
+  bridgeHistory=bridgeHistory.slice(-200);
+  if(!saveJSON(LS_BRIDGE,bridgeHistory)){
+    /* aparelho cheio: guarda só as últimas, sem travar a tela */
+    bridgeHistory=bridgeHistory.slice(-40);
+    saveJSON(LS_BRIDGE,bridgeHistory);
+  }
 }
-function bridgeTypeLabel(t){
-  return {pergunta:"uma pergunta",pedido:"um pedido",
-    resumo:"um resumo da minha conversa com o Neo",recado:"um recado"}[t]||"uma mensagem";
+function bridgeTime(at){
+  try{
+    var d=new Date(at||Date.now()),now=new Date();
+    var hm=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+    return d.toDateString()===now.toDateString()?hm
+      :d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" "+hm;
+  }catch(e){return "";}
 }
-function setBridgeType(t){
-  bridgeType=t;
-  Array.prototype.forEach.call(document.querySelectorAll("[data-bridge-type]"),function(b){
-    b.setAttribute("aria-pressed",b.getAttribute("data-bridge-type")===t?"true":"false");
+function bridgeStatusLabel(m){
+  if(m.from==="gunko")return "resposta do Gunko";
+  return {
+    aguardando:"enviada pro Gunko · confirma no compartilhamento",
+    enviada:"enviada pro Gunko ✓",
+    copiada:"copiada · é só colar no Gunko",
+    cancelada:"não confirmada · toca em Enviar de novo",
+    manual:"copia o texto da caixa e cola no Gunko"
+  }[m.status]||"pra o Gunko";
+}
+function renderBridgeHistory(){
+  var box=$("bridgeHistory");
+  if(!box)return;
+  if(!bridgeHistory.length){
+    box.innerHTML='<div class="bridge-empty"><b>Fala com o Gunko daqui</b>'
+      +'Escreve a mensagem aqui embaixo e toca em <b style="display:inline;font-size:15px">Enviar</b>. '
+      +'Abre o compartilhamento do celular: escolhe o Muse e confirma. '
+      +'Quando ele responder, toca em “Colar resposta do Gunko”.</div>';
+    return;
+  }
+  box.innerHTML=bridgeHistory.map(function(m){
+    var me=m.from!=="gunko";
+    var actions=me
+      ?'<button type="button" data-bridge-resend="'+esc(m.id)+'">Enviar de novo</button>'
+      :'<button type="button" data-bridge-continue="'+esc(m.id)+'">Continuar com o Neo</button>';
+    return '<div class="g-msg '+(me?"me":"gunko")+'">'
+      +'<div class="g-av '+(me?"me":"gunko")+'" aria-hidden="true">'+(me?"Tu":"G")+'</div>'
+      +'<div class="g-bubble">'+esc(m.text)
+      +'<div class="g-meta"><span>'+esc(bridgeTime(m.at))+' · '+esc(bridgeStatusLabel(m))+'</span>'
+      +actions+'</div></div></div>';
+  }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll("[data-bridge-resend]"),function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-bridge-resend");
+      for(var i=0;i<bridgeHistory.length;i++)
+        if(bridgeHistory[i].id===id){shareBridgeEntry(bridgeHistory[i]);return;}
+    });
   });
+  Array.prototype.forEach.call(box.querySelectorAll("[data-bridge-continue]"),function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-bridge-continue"),m=null;
+      for(var i=0;i<bridgeHistory.length;i++)
+        if(bridgeHistory[i].id===id)m=bridgeHistory[i];
+      if(!m)return;
+      if(busy){toast("Espera o Neo terminar (ou toca em parar) antes de continuar.");return;}
+      closeOverlay("bridgeOverlay");
+      sendMessage("Resposta do Gunko que eu colei na conversa com ele (continua a partir dela; tu não falou com ele direto):\n\n"+m.text);
+    });
+  });
+  box.scrollTop=box.scrollHeight;
 }
-function bridgeToggleOn(id){return $(id).getAttribute("aria-pressed")==="true";}
-function bridgeAttachments(){
-  var parts=[];
-  if(bridgeToggleOn("bridgeAttachChat")){
-    var ex=bridgeChatExcerpt(6);
-    if(ex)parts.push("Contexto da conversa no Neo (últimas mensagens):\n"+ex);
-  }
-  if(bridgeToggleOn("bridgeAttachMemory")&&memory.length)
-    parts.push("Notas da memória do Neo que eu escolhi mandar:\n"
-      +memory.map(function(n){return "- "+n.text;}).join("\n"));
-  return parts.length?"\n\n"+parts.join("\n\n"):"";
-}
-function setBridgeOutput(text){
-  $("bridgeOutput").value=text||"";
-  $("bridgeCount").textContent=($("bridgeOutput").value.length).toLocaleString("pt-BR")+" caracteres";
-}
-function bridgeFinalText(body){
-  return "Gunko, "+bridgeTypeLabel(bridgeType)+" vindo da ponte do Neo — tô colando eu mesmo daqui:\n\n"
-    +String(body||"").trim()+bridgeAttachments()+"\n\n— via Neo (colado por mim)";
-}
-function buildBridgeLocal(){
-  var idea=$("bridgeIdea").value.trim();
-  var body=idea;
-  if(!body&&bridgeType==="resumo"){
-    var ex=bridgeChatExcerpt(8);
-    if(!ex){setFeedback("bridgeFeedback","err","Não tem conversa ainda pra resumir. Manda uma mensagem no chat ou escreve tua ideia aqui.");return false;}
-    body="Resumo do que conversei com o Neo:\n\n"+ex;
-  }
-  if(!body){
-    setFeedback("bridgeFeedback","err","Escreve tua ideia primeiro — ou troca o tipo pra Resumo da conversa.");
-    $("bridgeIdea").focus();return false;
-  }
-  setBridgeOutput(bridgeFinalText(body));
-  setFeedback("bridgeFeedback","ok","Mensagem montada aqui no aparelho, sem mandar nada pra ninguém. Revisa e toca em Copiar ou Compartilhar, depois cola no Gunko.");
-  return true;
-}
-function openBridge(opts){
+function buildGunkoFinal(raw,opts){
   opts=opts||{};
-  if(opts.type)setBridgeType(opts.type);
-  if(typeof opts.idea==="string")$("bridgeIdea").value=opts.idea;
-  setFeedback("bridgeFeedback","","");
-  if(typeof opts.finalText==="string"&&opts.finalText)setBridgeOutput(opts.finalText);
-  else if(opts.idea)buildBridgeLocal();
-  else setBridgeOutput($("bridgeOutput").value);
-  openOverlay("bridgeOverlay");closeSidebar();
-  setTimeout(function(){
-    if($("bridgeOutput").value)$("bridgeOutput").focus();
-    else $("bridgeIdea").focus();
-  },60);
+  if(opts.finalText)return String(opts.finalText).trim();
+  var text=String(raw||"").trim();
+  if(opts.context)text+="\n\n"+String(opts.context).trim();
+  if(!/^gunko\b/i.test(text))text="Gunko,\n\n"+text;
+  if(!/via Neo/i.test(text))text+="\n\n— via Neo";
+  return text;
 }
 function copyTextToClipboard(text){
   if(navigator.clipboard&&navigator.clipboard.writeText)
@@ -5118,76 +5119,124 @@ function copyTextToClipboard(text){
       .catch(function(){return false;});
   return Promise.resolve(false);
 }
-function copyWithFallback(text,feedbackId,okMsg){
-  return copyTextToClipboard(text).then(function(ok){
-    if(ok){setFeedback(feedbackId,"ok",okMsg);return true;}
-    var out=$("bridgeOutput");
-    if(feedbackId==="bridgeFeedback"&&out){out.focus();out.select();}
-    setFeedback(feedbackId,"err","Não consegui copiar automaticamente neste navegador. Seleciona o texto da caixa e copia na mão — ele tá prontinho aí.");
-    return false;
+function finishBridgeCopy(entry){
+  return copyTextToClipboard(entry.final).then(function(ok){
+    if(ok){
+      entry.status="copiada";
+      setFeedback("bridgeFeedback","ok","Copiado ✓ É só colar no Gunko.");
+    }else{
+      entry.status="manual";
+      var input=$("bridgeInput");
+      input.value=entry.final;bridgeAutoGrow();input.focus();input.select();
+      setFeedback("bridgeFeedback","err","Não consegui copiar sozinho. O texto tá selecionado na caixa: copia e cola no Gunko.");
+    }
+    persistBridge();renderBridgeHistory();
+    return ok;
   });
 }
-function shareOrCopy(text,title,feedbackId,okMsg){
+function shareBridgeEntry(entry){
+  if(bridgeSending||!entry)return Promise.resolve(false);
+  bridgeSending=true;
+  entry.status="aguardando";
+  persistBridge();renderBridgeHistory();
+  setFeedback("bridgeFeedback","","");
+  var done=function(){bridgeSending=false;};
   if(navigator.share){
-    return navigator.share({title:title,text:text}).then(function(){
-      setFeedback(feedbackId,"ok",okMsg);return true;
+    return navigator.share({title:"Mensagem pro Gunko",text:entry.final}).then(function(){
+      entry.status="enviada";
+      persistBridge();renderBridgeHistory();
+      setFeedback("bridgeFeedback","ok","Pronto ✓ Se tu escolheu o Muse, a mensagem chegou no Gunko.");
+      done();return true;
     }).catch(function(err){
       if(err&&err.name==="AbortError"){
-        setFeedback(feedbackId,"err","Compartilhamento cancelado — nada saiu do aparelho. Se quiser, toca em Copiar e cola no Gunko.");
-        return false;
+        entry.status="cancelada";
+        persistBridge();renderBridgeHistory();
+        setFeedback("bridgeFeedback","err","Compartilhamento cancelado — nada saiu do aparelho. Toca em Enviar de novo quando quiser.");
+        done();return false;
       }
-      return copyWithFallback(text,feedbackId,"Este aparelho não abriu o compartilhar, então copiei o texto: cola no Gunko.");
+      return finishBridgeCopy(entry).then(function(ok){done();return ok;});
     });
   }
-  return copyWithFallback(text,feedbackId,"Este navegador não tem compartilhar aqui, então copiei o texto: cola no Gunko.");
+  return finishBridgeCopy(entry).then(function(ok){done();return ok;});
 }
-function bridgeDraftWithNeo(){
-  if(bridgeBusy)return;
-  var idea=$("bridgeIdea").value.trim();
-  var excerpt=bridgeChatExcerpt(10);
-  if(!idea&&!excerpt){
-    setFeedback("bridgeFeedback","err","Não tem ideia nem conversa pra montar. Escreve o que tu quer mandar ou conversa com o Neo antes.");
+function sendToGunko(raw,opts){
+  opts=opts||{};
+  var text=String(raw||"").trim();
+  if(!text&&!opts.finalText){
+    setFeedback("bridgeFeedback","err","Escreve a mensagem pro Gunko primeiro.");
+    $("bridgeInput").focus();
+    return Promise.resolve(false);
+  }
+  var entry={
+    id:uid(),from:"me",at:Date.now(),status:"aguardando",
+    text:String(opts.display||text).trim().slice(0,20000),
+    final:buildGunkoFinal(text,opts).slice(0,30000)
+  };
+  bridgeHistory.push(entry);
+  persistBridge();renderBridgeHistory();
+  if(!opts.keepInput){$("bridgeInput").value="";bridgeAutoGrow();}
+  return shareBridgeEntry(entry);
+}
+function addGunkoReply(text){
+  var clean=String(text||"").trim();
+  if(!clean)return false;
+  bridgeHistory.push({id:uid(),from:"gunko",at:Date.now(),
+    text:clean.slice(0,20000),status:"recebida"});
+  persistBridge();renderBridgeHistory();
+  $("bridgePaste").classList.remove("open");
+  $("bridgePasteInput").value="";
+  setFeedback("bridgeFeedback","ok","Resposta do Gunko guardada aqui ✓");
+  return true;
+}
+function showBridgePaste(msg){
+  $("bridgePaste").classList.add("open");
+  if(msg)setFeedback("bridgeFeedback","",msg);
+  setTimeout(function(){$("bridgePasteInput").focus();},60);
+}
+function pasteGunkoReply(){
+  var lastFinal="";
+  for(var i=bridgeHistory.length-1;i>=0;i--)
+    if(bridgeHistory[i].from==="me"&&bridgeHistory[i].final){lastFinal=bridgeHistory[i].final;break;}
+  if(navigator.clipboard&&navigator.clipboard.readText){
+    navigator.clipboard.readText().then(function(text){
+      var clean=String(text||"").trim();
+      if(clean&&clean!==lastFinal&&addGunkoReply(clean))return;
+      showBridgePaste(clean===lastFinal
+        ?"Isso que tá copiado é a tua mensagem pro Gunko. Cola a resposta dele na caixa."
+        :"Cola a resposta do Gunko na caixa.");
+    }).catch(function(){
+      showBridgePaste("O aparelho não deixou ler a área de transferência. Cola a resposta do Gunko na caixa.");
+    });
     return;
   }
-  bridgeBusy=true;
-  var btn=$("bridgeDraftBtn"),old=btn.textContent;
-  btn.disabled=true;btn.textContent="✦ Neo montando…";
+  showBridgePaste("Cola a resposta do Gunko na caixa.");
+}
+function bridgeAutoGrow(){
+  var input=$("bridgeInput");
+  input.style.height="auto";
+  input.style.height=Math.min(input.scrollHeight,130)+"px";
+}
+function openBridge(opts){
+  opts=opts||{};
+  renderBridgeHistory();
   setFeedback("bridgeFeedback","","");
-  var instruction="Monta uma mensagem pronta pra eu colar no Gunko, meu outro assistente no Muse.\n"
-    +"Tipo: "+bridgeTypeLabel(bridgeType)+".\n"
-    +(idea?"Minha ideia, do meu jeito: "+idea+"\n":"Não escrevi ideia: monta a partir da conversa.\n")
-    +(excerpt?"\nTrecho recente da minha conversa com o Neo:\n"+excerpt+"\n":"")
-    +"\nEscreve SÓ a mensagem final, em primeira pessoa como se eu estivesse falando com o Gunko, "
-    +"direta e completa, sem inventar fato que não esteja na ideia/conversa e sem dizer que tu enviou alguma coisa. "
-    +"Se faltar um detalhe importante, deixa um [colchete] pra eu preencher. Não coloca título nem explicação fora da mensagem.";
-  callBrain({messages:[{role:"user",text:instruction}]},{
-    stream:false,skipRepeatCheck:true,maxTokens:1000,
-    extraSystem:"TAREFA DA PONTE: você está rascunhando uma mensagem que o próprio usuário vai copiar e colar no Gunko. Você não envia nada pra ninguém."
-  }).then(function(result){
-    var text=String(result.text||"").trim()
-      .replace(/^```[a-z]*\n?/i,"").replace(/```\s*$/,"").trim();
-    if(!text)throw new Error("vazia");
-    var final=/^gunko\b/i.test(text)
-      ? text+bridgeAttachments()
-      : bridgeFinalText(text);
-    setBridgeOutput(final);
-    setFeedback("bridgeFeedback","ok","Pronto: o Neo montou a partir da conversa. Revisa o texto (é só ele que sai daqui), depois Copiar ou Compartilhar e cola no Gunko.");
-  }).catch(function(err){
-    setFeedback("bridgeFeedback","err",
-      err&&err.message&&!/failed to fetch|network|load failed|vazia/i.test(err.message)
-        ? err.message
-        : "O cérebro não respondeu pra montar agora. Tenta de novo daqui a pouco — ou usa Montar sem IA, que funciona aqui no aparelho.");
-  }).then(function(){
-    bridgeBusy=false;btn.disabled=false;btn.textContent=old;
-  });
+  if(typeof opts.idea==="string"&&opts.idea){
+    $("bridgeInput").value=opts.idea;
+    bridgeAutoGrow();
+  }
+  openOverlay("bridgeOverlay");closeSidebar();
+  var box=$("bridgeHistory");
+  box.scrollTop=box.scrollHeight;
+  setTimeout(function(){$("bridgeInput").focus();},80);
 }
 function handleBridgeCommand(text){
   var m=String(text||"").match(/^(?:neo[,!]?\s*)?(?:manda|envia|avisa)(?:\s+isso)?\s+(?:pro|para o|ao|pra o)\s+gunko\b[:\s-]*(.*)$/is)
     ||String(text||"").match(/^(?:neo[,!]?\s*)?(?:manda|envia|pergunta|fala|avisa|recado)(?:\s+(?:pro|para o|ao|pra o))?\s+gunko\b[:\s-]*(.*)$/is)
-    ||String(text||"").match(/^(?:neo[,!]?\s*)?(?:ponte com o gunko|abre?(?:\s+a)?\s+ponte|falar com o gunko)\b[:\s-]*(.*)$/is);
+    ||String(text||"").match(/^(?:neo[,!]?\s*)?(?:ponte com o gunko|abre?(?:\s+a)?\s+ponte|falar com o gunko|conversa com o gunko)\b[:\s-]*(.*)$/is);
   if(!m)return false;
-  openBridge({idea:(m[1]||"").trim()});
-  toast("Abri a Ponte com o Gunko: eu não envio sozinho pra dentro do Muse — tu copia/compartilha e cola lá.");
+  var idea=(m[1]||"").trim();
+  openBridge({});
+  if(idea)sendToGunko(idea);
   return true;
 }
 
@@ -5436,7 +5485,7 @@ function buildTesterReport(proj,run,stat,initial,final){
   tests.forEach(function(t){lines.push("- "+t);});
   lines.push("","Limite honesto: é um teste automático básico dentro do Neo — ele não joga a fase inteira, "
     +"não testa som, login nem pagamento, e botão sem mudança visível pode ter efeito que o teste não enxerga. "
-    +"O código testado não saiu do aparelho; este relatório só chega no Gunko quando o João copia/compartilha e cola lá.");
+    +"O código testado não saiu do aparelho; este relatório só chega no Gunko quando o João confirma no compartilhamento (ou cola o texto copiado).");
   return {text:lines.join("\n"),errors:errors.length,warnings:warnings.length};
 }
 function closeTester(){
@@ -5537,7 +5586,7 @@ async function runTester(proj){
   $("testerReport").classList.add("show");
   $("testerActions").style.display="flex";
   testerLog(report.errors||report.warnings
-    ? "Teste pronto: "+report.errors+" erro(s) e "+report.warnings+" aviso(s). Relatório abaixo — Avisar o Gunko leva ele pra ponte."
+    ? "Teste pronto: "+report.errors+" erro(s) e "+report.warnings+" aviso(s). Relatório abaixo — Avisar o Gunko manda ele com um toque."
     : "Teste pronto: nenhum bug encontrado nesses testes. 🎉");
 }
 function handleTesterCommand(text){
@@ -5565,44 +5614,30 @@ function importAndTest(code){
   startTester(proj);
 }
 
-/* ---------- ponte + testador: botões ---------- */
+/* ---------- conversa com o Gunko + testador: botões ---------- */
 $("openBridgeBtn").addEventListener("click",function(){openBridge({});});
-Array.prototype.forEach.call(document.querySelectorAll("[data-bridge-type]"),function(b){
-  b.addEventListener("click",function(){setBridgeType(b.getAttribute("data-bridge-type"));});
+$("bridgeForm").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  sendToGunko($("bridgeInput").value);
 });
-["bridgeAttachChat","bridgeAttachMemory"].forEach(function(id){
-  $(id).addEventListener("click",function(){
-    this.setAttribute("aria-pressed",this.getAttribute("aria-pressed")==="true"?"false":"true");
-  });
+$("bridgeInput").addEventListener("input",bridgeAutoGrow);
+$("bridgeInput").addEventListener("keydown",function(ev){
+  if(ev.key==="Enter"&&!ev.shiftKey){
+    ev.preventDefault();
+    $("bridgeForm").requestSubmit();
+  }
 });
-$("bridgeLocalBtn").addEventListener("click",buildBridgeLocal);
-$("bridgeDraftBtn").addEventListener("click",bridgeDraftWithNeo);
-$("bridgeOutput").addEventListener("input",function(){setBridgeOutput(this.value);});
-$("bridgeCopyBtn").addEventListener("click",function(){
-  var text=$("bridgeOutput").value.trim();
-  if(!text){setFeedback("bridgeFeedback","err","A caixa da mensagem pronta tá vazia. Monta a mensagem primeiro.");return;}
-  copyWithFallback(text,"bridgeFeedback","Copiado ✓ Agora cola na conversa com o Gunko — é assim que chega nele.");
+$("bridgePasteBtn").addEventListener("click",pasteGunkoReply);
+$("bridgePasteCancel").addEventListener("click",function(){
+  $("bridgePaste").classList.remove("open");
+  setFeedback("bridgeFeedback","","");
+  $("bridgeInput").focus();
 });
-$("bridgeShareBtn").addEventListener("click",function(){
-  var text=$("bridgeOutput").value.trim();
-  if(!text){setFeedback("bridgeFeedback","err","A caixa da mensagem pronta tá vazia. Monta a mensagem primeiro.");return;}
-  shareOrCopy(text,"Mensagem pro Gunko (via Neo)","bridgeFeedback",
-    "Compartilhado ✓ Se tu mandou pro Gunko, chegou nele por ti — o Neo não enviou sozinho.");
+$("bridgePasteSave").addEventListener("click",function(){
+  if(!addGunkoReply($("bridgePasteInput").value))
+    setFeedback("bridgeFeedback","err","Cola a resposta do Gunko na caixa primeiro.");
 });
-$("bridgeDownloadBtn").addEventListener("click",function(){
-  var text=$("bridgeOutput").value.trim();
-  if(!text){setFeedback("bridgeFeedback","err","A caixa da mensagem pronta tá vazia. Monta a mensagem primeiro.");return;}
-  download("mensagem-pro-gunko.txt",text,"text/plain");
-  setFeedback("bridgeFeedback","ok","Baixado mensagem-pro-gunko.txt ✓");
-});
-$("bridgeReturnBtn").addEventListener("click",function(){
-  var text=$("bridgeReturn").value.trim();
-  if(!text){setFeedback("bridgeFeedback","err","Cola a resposta do Gunko na caixa primeiro.");return;}
-  if(busy){setFeedback("bridgeFeedback","err","Espera o Neo terminar a resposta atual (ou toca em parar) antes de trazer a do Gunko.");return;}
-  $("bridgeReturn").value="";
-  closeOverlay("bridgeOverlay");
-  sendMessage("Resposta do Gunko que eu colei aqui pela ponte (continua a partir dela; tu não falou com ele direto):\n\n"+text);
-});
+renderBridgeHistory();
 $("testerCloseBtn").addEventListener("click",closeTester);
 $("testerRerunBtn").addEventListener("click",function(){
   if(testerProject)startTester(testerProject);
@@ -5614,12 +5649,15 @@ $("previewTesterBtn").addEventListener("click",function(){
 });
 $("testerNotifyBtn").addEventListener("click",function(){
   if(!testerReportText||!testerProject)return;
-  openBridge({type:"pedido",
-    idea:"Gunko, o Neo testou meu projeto “"+testerProject.title+"” e montou este relatório de bugs. Me ajuda a corrigir o que for bug de verdade?",
-    finalText:"Gunko, aviso da ponte do Neo — tô colando eu mesmo daqui.\n\n"
-      +"O Neo entrou no meu projeto “"+testerProject.title+"”, testou ele na prévia isolada e montou este relatório:\n\n"
-      +testerReportText
-      +"\n\nMe ajuda a corrigir o que for bug de verdade? Se algum item for falso alarme do teste automático, me fala."});
+  var title=testerProject.title,report=testerReportText;
+  openBridge({});
+  sendToGunko("",{
+    display:"🧪 Testei o projeto “"+title+"” e montei o relatório de bugs. Te mandei ele completo.",
+    finalText:"Gunko, o Neo testou meu projeto “"+title+"” na prévia isolada e montou este relatório de bugs:\n\n"
+      +report
+      +"\n\nMe ajuda a corrigir o que for bug de verdade? Se algum item for falso alarme do teste automático, me fala."
+      +"\n\n— via Neo"
+  });
 });
 $("testerCopyBtn").addEventListener("click",function(){
   if(!testerReportText)return;
