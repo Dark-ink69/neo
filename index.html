@@ -28,6 +28,15 @@
    Conexões: web/Wikipedia/música/clima/câmbio/notícias
    grátis sem chave + conexão personalizada (API do usuário,
    chave só no aparelho).
+   Ponte Neo <-> Gunko: monta mensagem pro Gunko (escrita
+   pelo usuário ou rascunhada pelo Neo a partir da conversa)
+   pra copiar/compartilhar e colar no Muse — o Neo NÃO
+   envia sozinho pra dentro do Muse. Gunko -> Neo usa o
+   mesmo cérebro grátis, compartilhando os limites.
+   Testador de projetos: roda o projeto na prévia isolada com
+   espião injetado (erros/console/recursos/overflow/cliques
+   seguros) e monta relatório de bugs; "Avisar o Gunko"
+   leva o relatório pra Ponte (copiar/compartilhar).
    Comportamento: parceiro direto estilo Gunko + guarda
    anti-repetição (resposta igual/parecida com as últimas é
    descartada e ele tenta de novo: outro provedor, temperatura
@@ -410,11 +419,55 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
 .preview-frame{flex:1;width:100%;border:0;background:#fff;min-height:0}
 .preview-note{font-size:12px;color:var(--faint);padding:7px 14px calc(7px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));text-align:center}
 
+
+/* ponte com o Gunko */
+.side-link.bridge-link{border-color:var(--user-line);
+  background:linear-gradient(135deg,rgba(34,211,238,.14),rgba(139,92,246,.18));font-weight:800}
+.bridge-dirs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+@media(max-width:560px){.bridge-dirs{grid-template-columns:1fr}}
+.bridge-dir{border:1px solid var(--line);background:var(--panel);border-radius:15px;padding:14px 15px}
+.bridge-dir b{display:block;font-family:Sora,sans-serif;font-size:14.5px;margin-bottom:5px}
+.bridge-dir span{display:block;font-size:13px;color:var(--muted);line-height:1.5}
+.bridge-dir span b{display:inline;font-family:inherit;font-size:13px;color:var(--text)}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.toggle-chip{min-height:44px;padding:8px 15px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);font-weight:700;font-size:13.5px;color:var(--muted)}
+.toggle-chip[aria-pressed="true"]{color:#fff;background:var(--grad);border-color:transparent}
+.bridge-count{font-size:12px;color:var(--faint);text-align:right;margin-top:5px;
+  font-family:"IBM Plex Mono",monospace}
+#bridgeOverlay{z-index:95}
+
+/* testador de projetos */
+.tester-overlay{position:fixed;inset:0;z-index:80;background:var(--bg);display:none;flex-direction:column}
+.tester-overlay.open{display:flex}
+.tester-main{flex:1;display:flex;min-height:0}
+.tester-stage{flex:0 0 min(450px,100%);display:flex;justify-content:center;
+  background:var(--bg2);border-right:1px solid var(--line);padding:12px;min-height:0}
+#testerFrame{width:min(100%,430px);height:100%;border:1px solid var(--line);
+  border-radius:18px;background:#fff;box-shadow:var(--shadow)}
+.tester-panel{flex:1;min-width:0;overflow-y:auto;padding:16px 18px
+  calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.tester-panel h3{font-size:16px;margin:4px 0 6px}
+.tester-status{font-size:14px;color:var(--muted);margin:0}
+.tester-log{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;
+  font-size:13.5px;color:var(--muted)}
+.tester-log li{border:1px solid var(--line);background:var(--panel);border-radius:11px;padding:8px 12px}
+.tester-report{margin-top:16px;border:1px solid var(--line);background:var(--code-bg);
+  color:#dbe7ff;border-radius:14px;padding:15px;font-family:"IBM Plex Mono",monospace;
+  font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;display:none}
+.tester-report.show{display:block}
+.tester-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.tester-actions .btn{flex:1 1 150px}
+@media(max-width:860px){
+  .tester-main{flex-direction:column}
+  .tester-stage{flex:0 0 44dvh;border-right:0;border-bottom:1px solid var(--line);padding:9px}
+}
+
 /* toast */
 .toast{position:fixed;left:50%;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   transform:translate(-50%,16px);background:var(--panel-solid);color:var(--text);border:1px solid var(--line);
   border-radius:14px;padding:12px 18px;font-size:14px;font-weight:600;box-shadow:var(--shadow);
-  opacity:0;pointer-events:none;transition:all .3s;z-index:90;max-width:min(92vw,480px);text-align:center}
+  opacity:0;pointer-events:none;transition:all .3s;z-index:120;max-width:min(92vw,480px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 .scrim{position:fixed;inset:0;background:rgba(4,6,12,.6);z-index:35;display:none}
@@ -427,7 +480,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
   .usage-pill{display:none}
 }
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0f1a"><meta name="mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon-192.png"></head>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0b12"></head>
 <body>
 <div class="app">
   <!-- ===== Barra lateral ===== -->
@@ -450,6 +503,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
       <button class="side-link" id="openCreatorBtn" type="button">&lt;/&gt; Criar app / jogo</button>
       <button class="side-link" id="openProjectsBtn" type="button">▣ Meus projetos <span class="badge" id="projectsBadge" style="display:none">0</span></button>
       <button class="side-link" id="openConnectionsBtn" type="button">⬡ Conexões <span class="badge" id="connectionsBadge" style="display:none">0</span></button>
+      <button class="side-link bridge-link" id="openBridgeBtn" type="button">⇄ Ponte com o Gunko</button>
       <button class="side-link" id="openPromptsBtn" type="button">✦ Biblioteca de prompts</button>
       <button class="side-link" id="openMemoryBtn" type="button">◉ Memória do Neo <span class="badge" id="memoryBadge" style="display:none">0</span></button>
       <button class="side-link" id="openConfigBtn" type="button">⚙ Configuração</button>
@@ -682,12 +736,32 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
     <p class="body">Apps e jogos que o Neo criou pra ti, guardados <b>neste aparelho</b>.
       Dá pra <b>testar aqui dentro</b>, baixar o arquivo pra usar/publicar onde quiser,
       copiar o código e <b>continuar editando</b> pedindo a mudança no chat —
-      ele altera o mesmo projeto, sem começar do zero.</p>
+      ele altera o mesmo projeto, sem começar do zero.
+      E tem o <b>🧪 Testador</b>: o Neo <b>entra no projeto</b>, roda ele na prévia isolada,
+      clica nos botões com segurança, captura erros e monta um <b>relatório de bugs</b>
+      que tu pode <b>avisar o Gunko</b> pela ponte (copiando/compartilhando).</p>
     <div class="sheet-actions">
       <button class="btn primary" id="newProjectBtn" type="button">&lt;/&gt; Pedir um app/jogo novo</button>
       <button class="btn" id="exampleProjectBtn" type="button">▶ Testar joguinho de exemplo</button>
     </div>
     <div id="projectsList"></div>
+
+    <h3 style="margin:28px 0 4px;font-size:17px">🧪 Testar um HTML de fora</h3>
+    <p class="body">Cola o código de um app/jogo em HTML (ou importa o arquivo <span class="mono">.html</span>)
+      que o Neo guarda como projeto neste aparelho e já entra pra <b>testar e procurar bugs</b>.
+      O teste roda <b>isolado aqui dentro</b> — o código não sai do aparelho;
+      só o relatório sai, se tu copiar/compartilhar ele.</p>
+    <div class="field">
+      <label for="importCodeInput">Código HTML</label>
+      <textarea class="input" id="importCodeInput" spellcheck="false" autocapitalize="off"
+        placeholder="Cola aqui o HTML completo do projeto…"></textarea>
+    </div>
+    <input type="file" id="importFileInput" accept=".html,.htm,text/html" hidden />
+    <div class="feedback" id="importFeedback" role="status"></div>
+    <div class="sheet-actions">
+      <button class="btn" id="importFileBtn" type="button">⬆ Importar arquivo .html</button>
+      <button class="btn primary" id="importTestBtn" type="button">🧪 Guardar e testar bugs</button>
+    </div>
   </div>
 </div>
 
@@ -755,6 +829,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
   <div class="preview-bar">
     <b id="previewTitle">Projeto</b>
     <button class="proj-btn" id="previewReloadBtn" type="button">↻ Recarregar</button>
+    <button class="proj-btn" id="previewTesterBtn" type="button">🧪 Procurar bugs</button>
     <button class="proj-btn" id="previewDownloadBtn" type="button">⬇ Baixar</button>
     <button class="proj-btn" id="previewFullscreenBtn" type="button">⛶ Tela cheia</button>
     <button class="proj-btn primary" id="previewCloseBtn" type="button">✕ Fechar</button>
@@ -762,6 +837,125 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
   <iframe class="preview-frame" id="previewFrame" title="Prévia jogável do projeto"
           sandbox="allow-scripts allow-pointer-lock allow-modals"></iframe>
   <div class="preview-note">Prévia isolada dentro do Neo: o projeto roda numa caixa separada, sem acesso às tuas conversas, memória ou chaves.</div>
+</div>
+
+
+<!-- ===== Ponte Neo <-> Gunko ===== -->
+<div class="overlay" id="bridgeOverlay" role="dialog" aria-modal="true" aria-labelledby="bridgeTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="bridgeTitle">⇄ Ponte Neo ↔ Gunko</h2>
+      <button class="icon-btn" type="button" data-close="bridgeOverlay" aria-label="Fechar">✕</button>
+    </div>
+    <p class="body">Aqui tu prepara uma mensagem pro <b>Gunko</b> (teu assistente no Muse)
+      a partir do Neo — escrita por ti ou <b>montada pelo Neo a partir da conversa</b>.</p>
+    <div class="bridge-dirs">
+      <div class="bridge-dir">
+        <b>Neo → Gunko</b>
+        <span>O Neo <b>não envia sozinho pra dentro do Muse</b> — ele não tem acesso lá.
+          A mensagem sai daqui quando <b>tu copia ou compartilha</b> e cola na conversa com o Gunko.
+          O que vai é <b>só o texto da caixa “mensagem pronta”</b>, do jeito que tu deixar ela.</span>
+      </div>
+      <div class="bridge-dir">
+        <b>Gunko → Neo</b>
+        <span>Quando tu pede pro Gunko <b>“pergunta pro Neo”</b>, ele chama o <b>mesmo cérebro
+          grátis</b> daqui (FLM → LLM7 → APIsFreeLLM → Pollinations), então os dois
+          <b>compartilham os limites</b> desses serviços. Da rede dele pode falhar por limite/IP;
+          aqui no teu celular é a rede que costuma responder.</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Tipo de mensagem</label>
+      <div class="chip-row" id="bridgeTypeRow" role="group" aria-label="Tipo de mensagem">
+        <button class="toggle-chip" type="button" data-bridge-type="pergunta" aria-pressed="true">❓ Pergunta</button>
+        <button class="toggle-chip" type="button" data-bridge-type="pedido" aria-pressed="false">🙏 Pedido</button>
+        <button class="toggle-chip" type="button" data-bridge-type="resumo" aria-pressed="false">📝 Resumo da conversa</button>
+        <button class="toggle-chip" type="button" data-bridge-type="recado" aria-pressed="false">💬 Recado</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="bridgeIdea">O que tu quer mandar pro Gunko?</label>
+      <textarea class="input" id="bridgeIdea"
+        placeholder="Escreve tua ideia do teu jeito — ex.: pergunta pra ele como deixo o salto do meu jogo mais gostoso, usando o que a gente conversou aqui"></textarea>
+      <div class="hint">Pode escrever torto mesmo: o Neo arruma. Ou deixa vazio e pede um resumo da conversa.</div>
+    </div>
+    <div class="field">
+      <label>Anexar na mensagem pronta (opcional)</label>
+      <div class="chip-row">
+        <button class="toggle-chip" type="button" id="bridgeAttachChat" aria-pressed="false">Últimas mensagens da conversa</button>
+        <button class="toggle-chip" type="button" id="bridgeAttachMemory" aria-pressed="false">Notas da memória do Neo</button>
+      </div>
+      <div class="hint">Desligado = não anexa. Ligado = entra no texto final, visível pra tu revisar antes de copiar.
+        Nada além do texto final sai do aparelho nessa etapa.</div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn primary" id="bridgeDraftBtn" type="button">✦ Neo, monta a partir da conversa</button>
+      <button class="btn" id="bridgeLocalBtn" type="button">Montar sem IA</button>
+    </div>
+    <p class="body" style="font-size:13px">🔒 “Neo, monta” manda pro cérebro atual
+      (cadeia grátis, ou Gemini se tua chave estiver salva) a tua ideia, o trecho recente
+      desta conversa e — se “Usar a memória” estiver ligado na Configuração — tuas notas de memória,
+      igual numa resposta normal. <b>Nada vai pro Gunko nessa etapa.</b>
+      “Montar sem IA” é só aqui no aparelho, sem mandar nada pra ninguém.</p>
+
+    <div class="field">
+      <label for="bridgeOutput">Mensagem pronta pra colar no Gunko</label>
+      <textarea class="input" id="bridgeOutput" style="min-height:170px"
+        placeholder="A mensagem pronta aparece aqui. Dá pra editar antes de copiar/compartilhar."></textarea>
+      <div class="bridge-count" id="bridgeCount">0 caracteres</div>
+    </div>
+    <div class="feedback" id="bridgeFeedback" role="status"></div>
+    <div class="sheet-actions">
+      <button class="btn primary" id="bridgeCopyBtn" type="button">📋 Copiar mensagem</button>
+      <button class="btn" id="bridgeShareBtn" type="button">↗ Compartilhar</button>
+      <button class="btn" id="bridgeDownloadBtn" type="button">⬇ Baixar .txt</button>
+    </div>
+    <p class="body" style="font-size:13px">Depois de copiar/compartilhar, cola na conversa com o Gunko.
+      É assim que o aviso chega nele — o Neo não finge envio automático.</p>
+
+    <div class="field">
+      <label for="bridgeReturn">Ele respondeu? Cola a resposta do Gunko aqui</label>
+      <textarea class="input" id="bridgeReturn"
+        placeholder="Cola aqui o que o Gunko respondeu e o Neo continua a partir disso…"></textarea>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn" id="bridgeReturnBtn" type="button">↩ Trazer pro chat e o Neo continua</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Testador de projetos ===== -->
+<div class="tester-overlay" id="testerOverlay" role="dialog" aria-modal="true" aria-label="Testador de projetos do Neo">
+  <div class="preview-bar">
+    <b id="testerTitle">🧪 Testador</b>
+    <button class="proj-btn" id="testerRerunBtn" type="button">↻ Testar de novo</button>
+    <button class="proj-btn primary" id="testerCloseBtn" type="button">✕ Fechar</button>
+  </div>
+  <div class="tester-main">
+    <div class="tester-stage">
+      <iframe id="testerFrame" title="Projeto sendo testado pelo Neo"
+              sandbox="allow-scripts allow-pointer-lock allow-modals"></iframe>
+    </div>
+    <div class="tester-panel">
+      <h3>🧪 O Neo entrou no projeto pra testar</h3>
+      <p class="tester-status" id="testerStatus">Preparando o teste…</p>
+      <p class="body" style="font-size:13px;color:var(--muted)">Ele roda o projeto na <b style="color:var(--text)">prévia isolada</b>
+        (sem acesso às tuas conversas, memória ou chaves), captura <b style="color:var(--text)">erros e console</b>,
+        confere tela em branco, recursos que falharam e vazamento pra fora da tela do celular,
+        e <b style="color:var(--text)">clica nos botões seguros</b> pra ver quem não responde.
+        O código não sai do aparelho. O relatório só chega no Gunko quando
+        <b style="color:var(--text)">tu copia/compartilha</b> ele pela ponte — sem envio automático fingido.</p>
+      <ul class="tester-log" id="testerLog"></ul>
+      <div class="tester-report" id="testerReport"></div>
+      <div class="tester-actions" id="testerActions" style="display:none">
+        <button class="btn primary" id="testerNotifyBtn" type="button">⇄ Avisar o Gunko</button>
+        <button class="btn" id="testerFixBtn" type="button">✎ Pedir correção ao Neo</button>
+        <button class="btn" id="testerCopyBtn" type="button">📋 Copiar relatório</button>
+        <button class="btn" id="testerDownloadBtn" type="button">⬇ Baixar relatório</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- ===== Sobre / GitHub ===== -->
@@ -820,6 +1014,17 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
       (nome, URL, método GET/POST, chave opcional e o que ela faz):
       ele testa na hora, chama quando for relevante e responde com o retorno.
       A chave fica <b>só no aparelho</b> e só é enviada pra URL que tu cadastrou.</p>
+    <p class="body">E tem a <b>⇄ Ponte com o Gunko</b> e o <b>🧪 Testador de projetos</b>.
+      Na ponte, tu escreve ou o Neo <b>monta a partir da conversa</b> uma mensagem pro Gunko
+      (teu assistente no Muse) pra <b>copiar/compartilhar e colar lá</b> — o Neo
+      <b>não envia sozinho pra dentro do Muse</b>, e o que sai é só o texto que tu revisar.
+      No sentido contrário, quando o Gunko pergunta ao Neo, ele usa o <b>mesmo cérebro grátis</b>
+      daqui, <b>compartilhando os limites</b> — da rede dele pode falhar por limite/IP.
+      No testador, o Neo <b>entra nos projetos</b> do Modo Criador (e em HTML colado/importado),
+      roda na prévia isolada capturando <b>erros, console, recursos falhos, tela em branco,
+      vazamento no celular e botão sem resposta</b>, e monta um <b>relatório de bugs</b> honesto —
+      se não achar nada, diz que não achou nesses testes, sem inventar.
+      O botão <b>Avisar o Gunko</b> leva o relatório pra ponte pra tu copiar/compartilhar.</p>
     <p class="body">Pra virar teu app no GitHub: cria um repositório, sobe este
       <span class="mono">index.html</span> e o <span class="mono">README.md</span> abaixo,
       e ativa <b>Settings → Pages</b>. O link que o GitHub gera é o Neo — dá pra
@@ -834,7 +1039,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
       pra Wikipedia/DuckDuckGo, em pergunta de música pras fontes de música, e nas conexões de clima/câmbio pros serviços delas (Open-Meteo, Frankfurter).
       Pedido de imagem vai pro Pollinations (image.pollinations.ai); foto anexada pra leitura vai pro serviço de visão grátis que responder
       (LLM7, GrexLabs ou FreeAPI) ou pro Google com a chave — edição com efeito é local, no aparelho, e a foto não sai daqui.
-      Notícias são a exceção: o feed RSS público do G1/BBC é lido pelo intermediário rss2json (api.rss2json.com), que recebe só o endereço do feed — não tua pergunta nem teus dados. Numa conexão personalizada, tua pergunta (e a chave dela, se tiver) vai só pra URL que tu cadastrou. Projetos criados e conexões ficam guardados no aparelho; a prévia roda isolada, sem acesso a conversas, memória ou chaves. Fora as notícias, tudo sai direto do aparelho, sem intermediário. Por isso: nada de senha, código ou dado sensível no modo grátis.</p>
+      Notícias são a exceção: o feed RSS público do G1/BBC é lido pelo intermediário rss2json (api.rss2json.com), que recebe só o endereço do feed — não tua pergunta nem teus dados. Numa conexão personalizada, tua pergunta (e a chave dela, se tiver) vai só pra URL que tu cadastrou. Projetos criados e conexões ficam guardados no aparelho; a prévia roda isolada, sem acesso a conversas, memória ou chaves. Na ponte, “montar sem IA” e o testador rodam só no aparelho (o código testado não sai daqui); “Neo, monta” envia ideia + trecho da conversa (+ memória, se ligada) pro cérebro atual, igual numa resposta; e a mensagem/relatório pro Gunko só sai quando tu copia, compartilha ou baixa — vai só o texto revisado por ti. Fora as notícias, tudo sai direto do aparelho, sem intermediário. Por isso: nada de senha, código ou dado sensível no modo grátis.</p>
     <div class="readme" id="readmeBox"></div>
     <div class="sheet-actions">
       <button class="btn" id="copyReadmeBtn" type="button">Copiar README</button>
@@ -874,6 +1079,7 @@ var PRESETS={
 var ANTI_REPEAT_RULE="\n\nRegra anti-repetição (vale sempre): nunca repita uma resposta, frase ou abertura que você já usou nesta conversa. Cada resposta tem que avançar a conversa: responda à última mensagem do usuário, varie as palavras e o começo, e se já respondeu algo parecido, diga só o que é novo ou pergunte o que ele quer aprofundar.";
 var THINK_RULE="\n\nAntes de responder, pense em silêncio: entenda exatamente o que foi pedido, confira conta e fato antes de afirmar, e responda só a parte nova. Se for pergunta de fato e você não tiver certeza, diga que não tem certeza em vez de chutar. Nunca invente nome, número, data ou fonte."
   +"\n\nREGRA DURA ANTI-INVENÇÃO (vale sempre): só afirme artista, autor, ano, data ou qualquer fato se ele estiver literalmente num trecho de fonte pesquisada nesta conversa ou tiver sido dito pelo usuário. Sem fonte confirmando, diga \"não achei confirmação\", mostre o que achou e peça mais detalhe — nunca complete com chute, nunca transforme um nome parecido em outro (ex.: não acrescente \"MC\", sobrenome ou ano que a fonte não mostra). Se o usuário corrigir você, a correção dele é fato prioritário: aceite, não contradiga com invenção e use a correção nas próximas respostas.";
+var BRIDGE_RULE="\n\nPONTE COM O GUNKO (vale sempre): o Gunko é o outro assistente do usuário, no Muse. Você NÃO consegue enviar mensagem pra ele nem pra dentro do Muse sozinho, e nunca deve fingir que enviou, avisou ou falou com ele. Se o usuário pedir pra mandar/perguntar/avisar algo ao Gunko, diga pra abrir a Ponte com o Gunko no menu (ou tocar em Mandar pro Gunko numa resposta): lá a mensagem é montada pra ele copiar/compartilhar e colar no Muse. Se o usuário colar aqui uma resposta do Gunko, continue a partir dela normalmente. Quando o Gunko pergunta ao Neo, ele usa o mesmo cérebro grátis (FLM, LLM7, APIsFreeLLM, Pollinations), compartilhando os limites; da rede dele pode falhar por limite/IP. TESTADOR: você consegue entrar nos projetos do Modo Criador (e em HTML colado/importado) pelo botão Testar e procurar bugs em Meus projetos: roda na prévia isolada, captura erros/console/recursos/overflow e clica nos botões seguros, gerando relatório que o usuário pode avisar o Gunko pela ponte copiando/compartilhando — também sem envio automático.";
 function retryInstruction(n,avoid){
   var openings=(avoid||[]).map(function(t){
     return normalizeForCompare(t).split(" ").slice(0,6).join(" ");
@@ -1187,7 +1393,7 @@ function welcomeHTML(){
     +'<h1>E aí, eu sou o <em>'+name+'</em>.</h1>'
     +'<p>Teu agente de IA pessoal — e eu <b style="color:var(--text)">já venho pronto</b>: '
     +'é só mandar mensagem aqui embaixo, <b style="color:var(--text)">sem chave, sem cadastro, sem configurar nada</b>. '
-    +'Converso, <b style="color:var(--text)">faço, leio e edito imagens</b>, <b style="color:var(--text)">programo apps e jogos completos</b> que tu testa aqui dentro, <b style="color:var(--text)">pesquiso na web</b> e uso <b style="color:var(--text)">conexões</b> (clima, câmbio, notícias, música e até tua API), escuto tua voz, respondo falando e <b style="color:var(--text)">aprendo contigo</b>.</p>'
+    +'Converso, <b style="color:var(--text)">faço, leio e edito imagens</b>, <b style="color:var(--text)">programo apps e jogos completos</b> que tu testa aqui dentro, <b style="color:var(--text)">pesquiso na web</b> e uso <b style="color:var(--text)">conexões</b> (clima, câmbio, notícias, música e até tua API), escuto tua voz, respondo falando, <b style="color:var(--text)">entro nos teus projetos pra testar e procurar bugs</b> e monto mensagem pra <b style="color:var(--text)">ponte com o Gunko</b>.</p>'
     +'<p style="font-size:13.5px">'
     +(hasKey()
       ? 'Turbo ligado com tua chave do Gemini: respostas e leitura de foto melhores e mais estáveis.'
@@ -1205,6 +1411,8 @@ function welcomeHTML(){
     +'<button class="chip-btn" type="button" id="welcomeProjectsBtn">▣ Meus projetos'
     +(projects.length?" ("+projects.length+")":"")+'</button>'
     +'<button class="chip-btn" type="button" id="welcomeConnectionsBtn">⬡ Conexões</button>'
+    +'<button class="chip-btn" type="button" id="welcomeBridgeBtn">⇄ Ponte com o Gunko</button>'
+    +'<button class="chip-btn" type="button" id="welcomeTesterBtn">🧪 Testador de projetos</button>'
     +"</div></section>";
   return html;
 }
@@ -1262,6 +1470,7 @@ function messageHTML(m,index,chat){
         +'<button class="proj-btn primary" type="button" data-proj-action="test" data-proj-id="'+proj.id+'">▶ Testar aqui</button>'
         +'<button class="proj-btn" type="button" data-proj-action="download" data-proj-id="'+proj.id+'">⬇ Baixar arquivo</button>'
         +'<button class="proj-btn" type="button" data-proj-action="copy" data-proj-id="'+proj.id+'">Copiar código</button>'
+        +'<button class="proj-btn" type="button" data-proj-action="tester" data-proj-id="'+proj.id+'">🧪 Testar e procurar bugs</button>'
         +'</div></div>';
     }
   }
@@ -1280,6 +1489,8 @@ function messageHTML(m,index,chat){
         meta+='<button class="meta-btn" type="button" data-speak="'+index+'">▶ Ouvir</button>';
         if(isLastAssistant&&!busy)
           meta+='<button class="meta-btn" type="button" data-regen="1">↻ Regenerar</button>';
+        if(!busy)
+          meta+='<button class="meta-btn" type="button" data-bridge-msg="'+index+'">⇄ Mandar pro Gunko</button>';
       }
     }
     if(isUser&&!busy){
@@ -1300,6 +1511,8 @@ function renderChat(keepScroll){
     $("welcomeMemoryBtn").addEventListener("click",openMemory);
     $("welcomeProjectsBtn").addEventListener("click",openProjects);
     $("welcomeConnectionsBtn").addEventListener("click",openConnections);
+    $("welcomeBridgeBtn").addEventListener("click",function(){openBridge({});});
+    $("welcomeTesterBtn").addEventListener("click",openProjects);
     Array.prototype.forEach.call(chatInner.querySelectorAll("[data-suggest]"),function(b){
       b.addEventListener("click",function(){
         var s=SUGGESTIONS[Number(b.getAttribute("data-suggest"))];
@@ -1349,6 +1562,14 @@ function wireMessageButtons(c){
   });
   Array.prototype.forEach.call(chatInner.querySelectorAll("[data-regen]"),function(b){
     b.addEventListener("click",regenerate);
+  });
+  Array.prototype.forEach.call(chatInner.querySelectorAll("[data-bridge-msg]"),function(b){
+    b.addEventListener("click",function(){
+      var m=c.messages[Number(b.getAttribute("data-bridge-msg"))];
+      if(!m)return;
+      openBridge({type:"pedido",
+        idea:"Quero tua ajuda/opinião sobre isto que o Neo me respondeu:\n\n"+String(m.text||"").slice(0,2500)});
+    });
   });
   Array.prototype.forEach.call(chatInner.querySelectorAll("[data-edit]"),function(b){
     b.addEventListener("click",function(){
@@ -1462,6 +1683,7 @@ function projectAction(action,id,btn){
   var proj=projectById(id);
   if(!proj){toast("Esse projeto não tá mais guardado neste aparelho.");return;}
   if(action==="test")openPreview(proj.id);
+  else if(action==="tester")startTester(proj);
   else if(action==="download"){
     download(projectFileName(proj),proj.code,"text/html");
     toast("Baixado: "+projectFileName(proj)+" — abre no navegador ou publica onde quiser.");
@@ -1513,7 +1735,8 @@ function renderProjects(){
     item.innerHTML="<b>▣ "+esc(proj.title)+"</b><small>atualizado em "+when+" · "
       +Math.max(1,Math.round(proj.code.length/1024))+" KB · um arquivo HTML só</small>"
       +'<div class="proj-actions">'
-      +'<button class="proj-btn primary" type="button" data-pact="test">▶ Testar aqui</button>'
+      +'<button class="proj-btn primary" type="button" data-pact="tester">🧪 Testar e procurar bugs</button>'
+      +'<button class="proj-btn" type="button" data-pact="test">▶ Jogar/usar aqui</button>'
       +'<button class="proj-btn" type="button" data-pact="edit">✎ Continuar editando</button>'
       +'<button class="proj-btn" type="button" data-pact="download">⬇ Baixar</button>'
       +'<button class="proj-btn" type="button" data-pact="copy">Copiar código</button>'
@@ -2100,7 +2323,7 @@ function buildSystemText(cfg,extraSystem){
     +now.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})
     +", "+now.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+".";
   return (cfg.system||PRESETS.parceiro.system)+memoryContext()+NO_KEY_NOTE
-    +ANTI_REPEAT_RULE+THINK_RULE+dateLine+(extraSystem?"\n\n"+extraSystem:"");
+    +ANTI_REPEAT_RULE+THINK_RULE+BRIDGE_RULE+dateLine+(extraSystem?"\n\n"+extraSystem:"");
 }
 
 /* ---------- chamada ao Gemini (turbo opcional, streaming e visão) ---------- */
@@ -4198,6 +4421,8 @@ function sendMessage(rawText){
   var text=String(rawText||"").trim();
   var image=pendingImage?pendingImage.dataUrl:null;
   if((!text&&!image)||busy)return;
+  if(!image&&handleBridgeCommand(text))return;
+  if(!image&&handleTesterCommand(text))return;
   if(!text&&image)text="Analisa esta imagem pra mim.";
   var chat=ensureChat();
   var userMsg={role:"user",text:text,at:Date.now()};
@@ -4398,13 +4623,13 @@ function closeOverlay(id){$(id).classList.remove("open");}
 Array.prototype.forEach.call(document.querySelectorAll("[data-close]"),function(b){
   b.addEventListener("click",function(){closeOverlay(b.getAttribute("data-close"));});
 });
-["configOverlay","aboutOverlay","memoryOverlay","promptsOverlay","projectsOverlay","connectionsOverlay"].forEach(function(id){
+["configOverlay","aboutOverlay","memoryOverlay","promptsOverlay","projectsOverlay","connectionsOverlay","bridgeOverlay"].forEach(function(id){
   $(id).addEventListener("click",function(ev){if(ev.target===$(id))closeOverlay(id);});
 });
 document.addEventListener("keydown",function(ev){
   if(ev.key==="Escape"){
-    ["configOverlay","aboutOverlay","memoryOverlay","promptsOverlay","projectsOverlay","connectionsOverlay"].forEach(closeOverlay);
-    closePreview();
+    ["configOverlay","aboutOverlay","memoryOverlay","promptsOverlay","projectsOverlay","connectionsOverlay","bridgeOverlay"].forEach(closeOverlay);
+    closePreview();closeTester();
     closeSidebar();
   }
 });
@@ -4673,6 +4898,17 @@ var README=[
 "- **Conexões** prontas grátis sem chave, com liga/desliga:",
 "  busca web, Wikipedia, música, **clima (Open-Meteo)**,",
 "  **câmbio (Frankfurter/BCE)** e **notícias (G1 via RSS)**",
+"- **Ponte com o Gunko**: escreve ou o Neo monta a partir da",
+"  conversa uma mensagem pro Gunko (Muse) pra copiar/",
+"  compartilhar e colar lá — o Neo **não envia sozinho** pra",
+"  dentro do Muse; Gunko -> Neo usa o mesmo cérebro grátis,",
+"  compartilhando os limites (pode falhar por limite/IP lá)",
+"- **Testador de projetos**: o Neo entra nos projetos (e em",
+"  HTML colado/importado), roda na prévia isolada capturando",
+"  erros/console/recursos falhos/tela em branco/overflow e",
+"  clicando nos botões seguros; gera **relatório de bugs**",
+"  honesto com **Avisar o Gunko** pela ponte (copiar/",
+"  compartilhar) e **Pedir correção ao Neo** no mesmo projeto",
 "- **Conexão personalizada**: cadastra tua API (nome, URL,",
 "  GET/POST, chave opcional, descrição), testa na hora e o Neo",
 "  chama sozinho quando a pergunta tiver a ver",
@@ -4770,7 +5006,10 @@ var README=[
 "(LLM7/GrexLabs/FreeAPI) + OCR/cores locais, edição via",
 "canvas no aparelho. Conexões: Open-Meteo (clima),",
 "Frankfurter (câmbio), RSS",
-"público via rss2json (notícias) e APIs do usuário (GET/POST",
+"público via rss2json (notícias). Ponte/testador: montar",
+"sem IA e testar são locais; relatório/mensagem pro Gunko",
+"só sai copiado/compartilhado pelo usuário, só o texto",
+"revisado. APIs do usuário (GET/POST",
 "JSON, chave só no aparelho). Criador: HTML completo num",
 "arquivo só, prévia em iframe isolado, projetos no aparelho.",
 "Turbo opcional:",
@@ -4790,11 +5029,652 @@ $("downloadReadmeBtn").addEventListener("click",function(){
   setFeedback("aboutFeedback","ok","README.md baixado ✓ Sobe ele junto do index.html.");
 });
 
+/* ============================================================
+   PONTE NEO <-> GUNKO + TESTADOR DE PROJETOS
+   Ponte: o Neo monta a mensagem (usuário escreve ou o Neo
+   rascunha a partir da conversa) pra copiar/compartilhar e
+   colar no Muse. O Neo NÃO envia sozinho pra dentro do
+   Muse e nunca finge que enviou. Gunko -> Neo usa o mesmo
+   cérebro grátis, compartilhando os limites (pode falhar
+   por limite/IP da rede dele).
+   Testador: roda o projeto na prévia isolada com um espião
+   injetado no HTML (erros, console, recursos, overflow,
+   cliques seguros) e monta relatório honesto, sem inventar
+   bug. "Avisar o Gunko" leva o relatório pra ponte.
+   ============================================================ */
+var bridgeType="pergunta",bridgeBusy=false;
+function bridgeChatExcerpt(limit){
+  var c=activeChat();
+  if(!c)return "";
+  return c.messages.filter(function(m){
+    return (m.role==="user"||m.role==="assistant")&&!m.streaming&&m.text;
+  }).slice(-(limit||6)).map(function(m){
+    return (m.role==="user"?"Eu: ":"Neo: ")+String(m.text).slice(0,900);
+  }).join("\n\n").slice(0,7000);
+}
+function bridgeTypeLabel(t){
+  return {pergunta:"uma pergunta",pedido:"um pedido",
+    resumo:"um resumo da minha conversa com o Neo",recado:"um recado"}[t]||"uma mensagem";
+}
+function setBridgeType(t){
+  bridgeType=t;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-bridge-type]"),function(b){
+    b.setAttribute("aria-pressed",b.getAttribute("data-bridge-type")===t?"true":"false");
+  });
+}
+function bridgeToggleOn(id){return $(id).getAttribute("aria-pressed")==="true";}
+function bridgeAttachments(){
+  var parts=[];
+  if(bridgeToggleOn("bridgeAttachChat")){
+    var ex=bridgeChatExcerpt(6);
+    if(ex)parts.push("Contexto da conversa no Neo (últimas mensagens):\n"+ex);
+  }
+  if(bridgeToggleOn("bridgeAttachMemory")&&memory.length)
+    parts.push("Notas da memória do Neo que eu escolhi mandar:\n"
+      +memory.map(function(n){return "- "+n.text;}).join("\n"));
+  return parts.length?"\n\n"+parts.join("\n\n"):"";
+}
+function setBridgeOutput(text){
+  $("bridgeOutput").value=text||"";
+  $("bridgeCount").textContent=($("bridgeOutput").value.length).toLocaleString("pt-BR")+" caracteres";
+}
+function bridgeFinalText(body){
+  return "Gunko, "+bridgeTypeLabel(bridgeType)+" vindo da ponte do Neo — tô colando eu mesmo daqui:\n\n"
+    +String(body||"").trim()+bridgeAttachments()+"\n\n— via Neo (colado por mim)";
+}
+function buildBridgeLocal(){
+  var idea=$("bridgeIdea").value.trim();
+  var body=idea;
+  if(!body&&bridgeType==="resumo"){
+    var ex=bridgeChatExcerpt(8);
+    if(!ex){setFeedback("bridgeFeedback","err","Não tem conversa ainda pra resumir. Manda uma mensagem no chat ou escreve tua ideia aqui.");return false;}
+    body="Resumo do que conversei com o Neo:\n\n"+ex;
+  }
+  if(!body){
+    setFeedback("bridgeFeedback","err","Escreve tua ideia primeiro — ou troca o tipo pra Resumo da conversa.");
+    $("bridgeIdea").focus();return false;
+  }
+  setBridgeOutput(bridgeFinalText(body));
+  setFeedback("bridgeFeedback","ok","Mensagem montada aqui no aparelho, sem mandar nada pra ninguém. Revisa e toca em Copiar ou Compartilhar, depois cola no Gunko.");
+  return true;
+}
+function openBridge(opts){
+  opts=opts||{};
+  if(opts.type)setBridgeType(opts.type);
+  if(typeof opts.idea==="string")$("bridgeIdea").value=opts.idea;
+  setFeedback("bridgeFeedback","","");
+  if(typeof opts.finalText==="string"&&opts.finalText)setBridgeOutput(opts.finalText);
+  else if(opts.idea)buildBridgeLocal();
+  else setBridgeOutput($("bridgeOutput").value);
+  openOverlay("bridgeOverlay");closeSidebar();
+  setTimeout(function(){
+    if($("bridgeOutput").value)$("bridgeOutput").focus();
+    else $("bridgeIdea").focus();
+  },60);
+}
+function copyTextToClipboard(text){
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    return navigator.clipboard.writeText(text).then(function(){return true;})
+      .catch(function(){return false;});
+  return Promise.resolve(false);
+}
+function copyWithFallback(text,feedbackId,okMsg){
+  return copyTextToClipboard(text).then(function(ok){
+    if(ok){setFeedback(feedbackId,"ok",okMsg);return true;}
+    var out=$("bridgeOutput");
+    if(feedbackId==="bridgeFeedback"&&out){out.focus();out.select();}
+    setFeedback(feedbackId,"err","Não consegui copiar automaticamente neste navegador. Seleciona o texto da caixa e copia na mão — ele tá prontinho aí.");
+    return false;
+  });
+}
+function shareOrCopy(text,title,feedbackId,okMsg){
+  if(navigator.share){
+    return navigator.share({title:title,text:text}).then(function(){
+      setFeedback(feedbackId,"ok",okMsg);return true;
+    }).catch(function(err){
+      if(err&&err.name==="AbortError"){
+        setFeedback(feedbackId,"err","Compartilhamento cancelado — nada saiu do aparelho. Se quiser, toca em Copiar e cola no Gunko.");
+        return false;
+      }
+      return copyWithFallback(text,feedbackId,"Este aparelho não abriu o compartilhar, então copiei o texto: cola no Gunko.");
+    });
+  }
+  return copyWithFallback(text,feedbackId,"Este navegador não tem compartilhar aqui, então copiei o texto: cola no Gunko.");
+}
+function bridgeDraftWithNeo(){
+  if(bridgeBusy)return;
+  var idea=$("bridgeIdea").value.trim();
+  var excerpt=bridgeChatExcerpt(10);
+  if(!idea&&!excerpt){
+    setFeedback("bridgeFeedback","err","Não tem ideia nem conversa pra montar. Escreve o que tu quer mandar ou conversa com o Neo antes.");
+    return;
+  }
+  bridgeBusy=true;
+  var btn=$("bridgeDraftBtn"),old=btn.textContent;
+  btn.disabled=true;btn.textContent="✦ Neo montando…";
+  setFeedback("bridgeFeedback","","");
+  var instruction="Monta uma mensagem pronta pra eu colar no Gunko, meu outro assistente no Muse.\n"
+    +"Tipo: "+bridgeTypeLabel(bridgeType)+".\n"
+    +(idea?"Minha ideia, do meu jeito: "+idea+"\n":"Não escrevi ideia: monta a partir da conversa.\n")
+    +(excerpt?"\nTrecho recente da minha conversa com o Neo:\n"+excerpt+"\n":"")
+    +"\nEscreve SÓ a mensagem final, em primeira pessoa como se eu estivesse falando com o Gunko, "
+    +"direta e completa, sem inventar fato que não esteja na ideia/conversa e sem dizer que tu enviou alguma coisa. "
+    +"Se faltar um detalhe importante, deixa um [colchete] pra eu preencher. Não coloca título nem explicação fora da mensagem.";
+  callBrain({messages:[{role:"user",text:instruction}]},{
+    stream:false,skipRepeatCheck:true,maxTokens:1000,
+    extraSystem:"TAREFA DA PONTE: você está rascunhando uma mensagem que o próprio usuário vai copiar e colar no Gunko. Você não envia nada pra ninguém."
+  }).then(function(result){
+    var text=String(result.text||"").trim()
+      .replace(/^```[a-z]*\n?/i,"").replace(/```\s*$/,"").trim();
+    if(!text)throw new Error("vazia");
+    var final=/^gunko\b/i.test(text)
+      ? text+bridgeAttachments()
+      : bridgeFinalText(text);
+    setBridgeOutput(final);
+    setFeedback("bridgeFeedback","ok","Pronto: o Neo montou a partir da conversa. Revisa o texto (é só ele que sai daqui), depois Copiar ou Compartilhar e cola no Gunko.");
+  }).catch(function(err){
+    setFeedback("bridgeFeedback","err",
+      err&&err.message&&!/failed to fetch|network|load failed|vazia/i.test(err.message)
+        ? err.message
+        : "O cérebro não respondeu pra montar agora. Tenta de novo daqui a pouco — ou usa Montar sem IA, que funciona aqui no aparelho.");
+  }).then(function(){
+    bridgeBusy=false;btn.disabled=false;btn.textContent=old;
+  });
+}
+function handleBridgeCommand(text){
+  var m=String(text||"").match(/^(?:neo[,!]?\s*)?(?:manda|envia|avisa)(?:\s+isso)?\s+(?:pro|para o|ao|pra o)\s+gunko\b[:\s-]*(.*)$/is)
+    ||String(text||"").match(/^(?:neo[,!]?\s*)?(?:manda|envia|pergunta|fala|avisa|recado)(?:\s+(?:pro|para o|ao|pra o))?\s+gunko\b[:\s-]*(.*)$/is)
+    ||String(text||"").match(/^(?:neo[,!]?\s*)?(?:ponte com o gunko|abre?(?:\s+a)?\s+ponte|falar com o gunko)\b[:\s-]*(.*)$/is);
+  if(!m)return false;
+  openBridge({idea:(m[1]||"").trim()});
+  toast("Abri a Ponte com o Gunko: eu não envio sozinho pra dentro do Muse — tu copia/compartilha e cola lá.");
+  return true;
+}
+
+/* ---------- testador: espião injetado na prévia isolada ---------- */
+var testerRun=null,testerProject=null,testerReportText="";
+function testerSleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+function testerLog(text){
+  $("testerStatus").textContent=text;
+  var li=document.createElement("li");li.textContent=text;
+  $("testerLog").appendChild(li);
+}
+function testerSpyScript(token){
+  var inner=[
+    '(function(){var T='+JSON.stringify(token)+';',
+    'function send(t,d){try{parent.postMessage({__neoTester:T,type:t,data:d||{}},"*")}catch(e){}}',
+    'function s(v,n){try{if(v instanceof Error)return v.name+": "+v.message+(v.stack?"\\n"+String(v.stack).slice(0,600):"");if(typeof v==="object"&&v!==null)return JSON.stringify(v).slice(0,n||500);return String(v).slice(0,n||500)}catch(e){return String(v).slice(0,n||500)}}',
+    'window.addEventListener("error",function(e){var t=e.target;if(t&&t!==window&&t.tagName){send("resource",{tag:t.tagName,url:t.src||t.href||""});return}send("error",{message:e.message||s(e.error),source:e.filename||"",line:e.lineno||0,col:e.colno||0,stack:e.error&&e.error.stack?String(e.error.stack).slice(0,700):""})},true);',
+    'window.addEventListener("unhandledrejection",function(e){send("error",{message:"Promise rejeitada sem tratamento: "+s(e.reason,700),source:"",line:0,col:0,stack:e.reason&&e.reason.stack?String(e.reason.stack).slice(0,700):""})});',
+    '["error","warn"].forEach(function(k){var old=console[k];console[k]=function(){send("console",{level:k,text:Array.prototype.map.call(arguments,function(a){return s(a,400)}).join(" ").slice(0,800)});if(old)old.apply(console,arguments)}});',
+    'document.addEventListener("securitypolicyviolation",function(e){send("resource",{tag:"CSP",url:e.blockedURI||"",directive:e.violatedDirective||""})});',
+    'function visible(el){try{var r=el.getBoundingClientRect(),st=getComputedStyle(el);return r.width>0&&r.height>0&&st.display!=="none"&&st.visibility!=="hidden"&&Number(st.opacity)!==0}catch(e){return false}}',
+    'function label(el){return (el.innerText||el.value||el.getAttribute("aria-label")||el.placeholder||el.id||el.tagName||"").replace(/\\s+/g," ").trim().slice(0,80)}',
+    'function interactives(){var els=document.querySelectorAll("button,[role=button],input,select,textarea,a[href],[onclick]");var out=[];for(var i=0;i<els.length&&out.length<40;i++){var el=els[i],r=el.getBoundingClientRect();out.push({index:i,tag:el.tagName,type:(el.getAttribute("type")||"").toLowerCase(),role:el.getAttribute("role")||"",label:label(el),visible:visible(el),disabled:!!el.disabled,href:el.getAttribute("href")||"",w:Math.round(r.width),h:Math.round(r.height)})}return out}',
+    'function signature(){var txt=document.body?document.body.innerText||"":"";var html=document.body?document.body.innerHTML.length:0;var cv="";try{var c=document.querySelector("canvas");if(c&&c.width&&c.height){var ctx=c.getContext("2d");if(ctx){var d=ctx.getImageData(0,0,Math.min(c.width,80),Math.min(c.height,80)).data,sum=0;for(var i=0;i<d.length;i+=97)sum+=d[i]+d[i+1]*3+d[i+2]*7;cv=String(sum)}}}catch(e){cv="canvas-nao-legivel"}return txt.length+"|"+txt.slice(0,300)+"|"+html+"|"+document.querySelectorAll("*").length+"|"+cv+"|"+(document.body?document.body.className:"")}',
+    'function inspect(){var de=document.documentElement,b=document.body;var all=document.querySelectorAll("body *"),vis=0,over=[];for(var i=0;i<all.length;i++){var el=all[i];if(visible(el)){vis++;var r=el.getBoundingClientRect();if((r.right>innerWidth+2||r.left<-2)&&over.length<8&&r.width>0)over.push({tag:el.tagName,id:el.id||"",cls:String(el.className||"").slice(0,60),left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width)})}}',
+    'var imgs=document.querySelectorAll("img"),broken=[],pending=0;for(var j=0;j<imgs.length;j++){if(!imgs[j].complete)pending++;else if(imgs[j].naturalWidth===0)broken.push(imgs[j].src||"(sem src)")} ',
+    'var canvases=[],cs=document.querySelectorAll("canvas");for(var k=0;k<cs.length;k++)canvases.push({w:cs[k].width,h:cs[k].height,visible:visible(cs[k])});',
+    'return {title:document.title||"",ready:document.readyState,innerWidth:innerWidth,innerHeight:innerHeight,scrollWidth:Math.max(de?de.scrollWidth:0,b?b.scrollWidth:0),textLength:b?(b.innerText||"").trim().length:0,textSample:b?(b.innerText||"").replace(/\\s+/g," ").trim().slice(0,240):"",visibleCount:vis,elementCount:all.length,overflow:over,interactives:interactives(),images:{total:imgs.length,broken:broken.slice(0,10),pending:pending},canvases:canvases,hasViewport:!!document.querySelector("meta[name=viewport]"),signature:signature()}}',
+    'function clickIndex(idx){var els=document.querySelectorAll("button,[role=button],input,select,textarea,a[href],[onclick]");var el=els[idx];if(!el)return {ok:false,reason:"o elemento sumiu antes do clique"};var before=signature();try{el.scrollIntoView({block:"center"});if(el.focus)el.focus();el.click()}catch(e){return {ok:false,reason:s(e,400),before:before}}return {ok:true,before:before}}',
+    'function clickCanvas(){var c=document.querySelector("canvas");if(!c)return {ok:false,reason:"sem canvas"};var r=c.getBoundingClientRect(),before=signature();["pointerdown","mousedown","pointerup","mouseup","click"].forEach(function(type){try{c.dispatchEvent(new MouseEvent(type,{bubbles:true,cancelable:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2}))}catch(e){}});return {ok:true,before:before}}',
+    'window.addEventListener("message",function(e){var d=e.data;if(!d||d.__neoTesterCmd!==T)return;if(d.cmd==="inspect")send("inspect",inspect());else if(d.cmd==="click")send("clicked",Object.assign({index:d.index},clickIndex(d.index)));else if(d.cmd==="canvas")send("canvasClicked",clickCanvas())});',
+    'send("ready",{ready:document.readyState});',
+    'window.addEventListener("load",function(){send("loaded",inspect())});',
+    '})();'
+  ].join("\n");
+  return "\x3cscript>\n"+inner+"\n<\/script>\n";
+}
+function instrumentProject(code,token){
+  var spy=testerSpyScript(token),src=String(code||"");
+  if(/<head[^>]*>/i.test(src))return src.replace(/<head[^>]*>/i,function(m){return m+"\n"+spy;});
+  if(/<html[^>]*>/i.test(src))return src.replace(/<html[^>]*>/i,function(m){return m+"\n"+spy;});
+  if(/<!doctype[^>]*>/i.test(src))return src.replace(/<!doctype[^>]*>/i,function(m){return m+"\n"+spy;});
+  return spy+src;
+}
+function testerStaticChecks(code){
+  var warnings=[],passed=[],src=String(code||"");
+  if(/<!doctype html/i.test(src))passed.push("Arquivo HTML completo (doctype presente).");
+  else warnings.push("Sem doctype HTML — o navegador pode renderizar em modo de compatibilidade e quebrar o layout.");
+  if(/<meta[^>]+name=["']viewport["']/i.test(src))passed.push("Meta viewport presente (pensado pro celular).");
+  else warnings.push("Sem meta viewport — no celular pode abrir com zoom errado e texto miúdo.");
+  if(/<title[^>]*>[^<]{2,}<\/title>/i.test(src))passed.push("Título da página presente.");
+  else warnings.push("Sem título de página (aba/favoritos ficam sem nome).");
+  var ext={},m,re=/(?:src|href)\s*=\s*["'](https?:\/\/[^"']+)/gi,count=0;
+  while((m=re.exec(src))!==null){count++;try{ext[new URL(m[1]).hostname]=1;}catch(e){}}
+  if(count)warnings.push("Depende de "+count+" recurso(s) externo(s) ("+Object.keys(ext).slice(0,6).join(", ")
+    +") — sem internet ou se o serviço cair, pode quebrar. Projeto do Modo Criador deveria ser um arquivo só, offline.");
+  else passed.push("Nenhum recurso externo: roda offline num arquivo só.");
+  var dialogs=(src.match(/\b(alert|confirm|prompt)\s*\(/g)||[]).length;
+  if(dialogs)warnings.push("Usa alert/confirm/prompt do navegador ("+dialogs+" vez(es)) — em app embutido isso pode não aparecer; aviso dentro da página é mais seguro.");
+  if(/\b(localStorage|sessionStorage)\b/.test(src))
+    warnings.push("Usa localStorage/sessionStorage — na prévia isolada o armazenamento pode ser bloqueado ou não persistir; se der erro ao abrir, é daí.");
+  if(/lorem ipsum|\bTODO\b|em breve/i.test(src))
+    warnings.push("Tem texto de placeholder (lorem/TODO/em breve) ainda no código.");
+  var imgs=src.match(/<img\b[^>]*>/gi)||[];
+  var noAlt=imgs.filter(function(t){return !/\balt\s*=/i.test(t);}).length;
+  if(noAlt)warnings.push(noAlt+" imagem(ns) sem alt (acessibilidade e, se falhar, ninguém sabe o que era).");
+  return {warnings:warnings,passed:passed};
+}
+function testerWait(type,timeoutMs){
+  return new Promise(function(resolve){
+    if(!testerRun)return resolve(null);
+    var waiter={type:type,resolve:resolve,timer:null};
+    waiter.timer=setTimeout(function(){
+      if(testerRun)testerRun.waiters=testerRun.waiters.filter(function(w){return w!==waiter;});
+      resolve(null);
+    },timeoutMs||2500);
+    testerRun.waiters.push(waiter);
+  });
+}
+function testerSend(cmd,data){
+  var frame=$("testerFrame");
+  if(!testerRun||!frame.contentWindow)return;
+  frame.contentWindow.postMessage(
+    Object.assign({__neoTesterCmd:testerRun.token,cmd:cmd},data||{}),"*");
+}
+function testerInspect(timeoutMs){
+  var wait=testerWait("inspect",timeoutMs||2500);
+  testerSend("inspect");
+  return wait.then(function(data){
+    if(data&&testerRun)testerRun.lastInspect=data;
+    return data;
+  });
+}
+window.addEventListener("message",function(ev){
+  var run=testerRun,d=ev.data;
+  if(!run||!d||d.__neoTester!==run.token)return;
+  if(ev.source!==$("testerFrame").contentWindow)return;
+  if(d.type==="error")run.errors.push(d.data||{});
+  else if(d.type==="console")run.console.push(d.data||{});
+  else if(d.type==="resource")run.resources.push(d.data||{});
+  else if(d.type==="loaded"||d.type==="inspect")run.lastInspect=d.data;
+  run.waiters.slice().forEach(function(w){
+    if(w.type===d.type){
+      clearTimeout(w.timer);
+      run.waiters=run.waiters.filter(function(x){return x!==w;});
+      w.resolve(d.data||null);
+    }
+  });
+});
+function testerSafeCandidates(inspect){
+  if(!inspect)return [];
+  var seen={},list=(inspect.interactives||[]).filter(function(el){
+    if(!el.visible||el.disabled)return false;
+    var isButton=el.tag==="BUTTON"||el.role==="button"
+      ||(el.tag==="INPUT"&&el.type==="button");
+    if(!isButton)return false;
+    var lab=normalizeForCompare(el.label||"");
+    if(/\b(apagar|deletar|excluir|remover|sair|logout|comprar|pagar|enviar|salvar|resetar)\b/.test(lab))return false;
+    var key=lab||("sem-rotulo-"+el.index);
+    if(seen[key])return false;
+    seen[key]=1;
+    return true;
+  });
+  list.sort(function(a,b){
+    function score(el){
+      return /\b(jogar|iniciar|comecar|start|play|novo jogo|jogar de novo)\b/
+        .test(normalizeForCompare(el.label||""))?0:1;
+    }
+    return score(a)-score(b);
+  });
+  return list.slice(0,6);
+}
+function dedupeBy(list,keyFn){
+  var seen={},out=[];
+  list.forEach(function(item){
+    var k=keyFn(item);
+    if(seen[k])return;
+    seen[k]=1;out.push(item);
+  });
+  return out;
+}
+function buildTesterReport(proj,run,stat,initial,final){
+  var errors=[],warnings=stat.warnings.slice(),passed=stat.passed.slice(),tests=[];
+  tests.push("Abriu o projeto na prévia isolada e esperou carregar.");
+  tests.push("Capturou erros de JavaScript, console e recursos que falharam.");
+  if(initial)tests.push("Inspecionou a tela inicial (texto, elementos visíveis, imagens, canvas).");
+  run.clicks.forEach(function(c){
+    tests.push("Clicou em "+(c.canvas?"no meio do canvas":"“"+(c.label||"botão sem rótulo")+"”")+" e conferiu a reação.");
+  });
+  if(final)tests.push("Inspecionou a tela de novo no fim (overflow no celular, imagens quebradas).");
+
+  dedupeBy(run.errors,function(e){return (e.message||"")+"|"+(e.line||0);})
+    .forEach(function(e){
+      errors.push("Erro de JavaScript: "+String(e.message||"erro sem mensagem").slice(0,400)
+        +(e.line?" (linha "+e.line+(e.col?", coluna "+e.col:"")+")":""));
+    });
+  dedupeBy(run.console.filter(function(c){return c.level==="error";}),
+    function(c){return c.text||"";})
+    .forEach(function(c){errors.push("console.error: "+String(c.text||"").slice(0,400));});
+  dedupeBy(run.console.filter(function(c){return c.level==="warn";}),
+    function(c){return c.text||"";})
+    .slice(0,6)
+    .forEach(function(c){warnings.push("console.warn: "+String(c.text||"").slice(0,300));});
+  dedupeBy(run.resources,function(r){return (r.tag||"")+"|"+(r.url||"");})
+    .forEach(function(r){
+      errors.push("Recurso que falhou ao carregar: "+(r.tag||"recurso")
+        +(r.directive?" ("+r.directive+")":"")+" "+String(r.url||"(sem endereço)").slice(0,220));
+    });
+
+  var snap=final||initial;
+  if(!snap){
+    errors.push("O projeto não respondeu à inspeção dentro da prévia isolada — pode ser erro fatal antes de carregar, script travado ou CSP bloqueando. Abre ele em Jogar/usar aqui pra ver a tela.");
+  }else{
+    if(snap.title)passed.push("Carregou com título “"+snap.title+"”.");
+    var hasCanvas=(snap.canvases||[]).some(function(c){return c.visible&&c.w>0&&c.h>0;});
+    if(snap.textLength<2&&snap.visibleCount<3&&!hasCanvas)
+      errors.push("Tela em branco (ou quase): "+snap.visibleCount+" elemento(s) visível(is) e "+snap.textLength+" caractere(s) de texto.");
+    else passed.push("Tela não está em branco: "+snap.visibleCount+" elemento(s) visível(is), "
+      +snap.textLength+" caractere(s) de texto"+(hasCanvas?", com canvas visível":"")+".");
+    var broken=dedupeBy([].concat((initial&&initial.images.broken)||[],
+      (final&&final.images.broken)||[]),function(u){return u;});
+    broken.filter(function(u){
+      return !run.resources.some(function(r){return r.url===u;});
+    }).forEach(function(u){errors.push("Imagem quebrada: "+String(u).slice(0,220));});
+    if(snap.images.total&&!broken.length)
+      passed.push("Imagens carregaram ("+snap.images.total+" no total).");
+    if(snap.scrollWidth>snap.innerWidth+2||(snap.overflow||[]).length){
+      var ex=(snap.overflow||[]).slice(0,4).map(function(o){
+        return o.tag.toLowerCase()+(o.id?"#"+o.id:"")+" ("+o.width+"px, até "+o.right+"px)";
+      }).join(", ");
+      warnings.push("Vaza pra fora da tela do celular: conteúdo com "+snap.scrollWidth
+        +"px numa tela de "+snap.innerWidth+"px"+(ex?" — ex.: "+ex:"")+".");
+    }else{
+      passed.push("Sem vazamento horizontal na largura testada ("+snap.innerWidth+"px).");
+    }
+    var small=(snap.interactives||[]).filter(function(el){
+      return el.visible&&!el.disabled&&(el.tag==="BUTTON"||el.role==="button")
+        &&(el.w<40||el.h<40);
+    });
+    if(small.length)
+      warnings.push("Botão(ões) pequeno(s) pro dedo (menos de 40px): "
+        +small.slice(0,5).map(function(el){
+          return "“"+(el.label||"sem rótulo")+"” ("+el.w+"×"+el.h+"px)";
+        }).join(", ")+".");
+    var visibleButtons=(snap.interactives||[]).filter(function(el){
+      return el.visible&&(el.tag==="BUTTON"||el.role==="button");
+    }).length;
+    if(visibleButtons)passed.push(visibleButtons+" botão(ões) visível(is) na tela.");
+  }
+  run.clicks.forEach(function(c){
+    var name=c.canvas?"Canvas":("Botão “"+(c.label||"sem rótulo")+"”");
+    if(!c.ok)warnings.push(name+": não deu pra clicar no teste ("+(c.reason||"motivo desconhecido")+").");
+    else if(c.newErrors>0)errors.push(name+": o clique gerou "+c.newErrors+" erro(s) novo(s) — ver erros acima.");
+    else if(c.changed)passed.push(name+" respondeu ao clique (a tela mudou).");
+    else warnings.push(name+" sem resposta visível ao clique de teste — pode ser botão quebrado, ou efeito só visual/sonoro, ou depender de outro passo antes.");
+  });
+  if(!run.clicks.length&&snap)
+    warnings.push("Nenhum botão seguro pra clicar automaticamente (ou nenhum botão visível) — testa os controles na mão em Jogar/usar aqui.");
+
+  var secs=Math.max(1,Math.round((Date.now()-run.started)/1000));
+  var lines=[];
+  lines.push("🧪 Relatório do Testador do Neo");
+  lines.push("Projeto: "+proj.title+" ("+Math.max(1,Math.round(proj.code.length/1024))+" KB, um arquivo HTML)");
+  lines.push("Quando: "+new Date().toLocaleString("pt-BR")
+    +" · duração do teste: ~"+secs+"s"
+    +(snap?" · largura testada: "+snap.innerWidth+"px":""));
+  lines.push("");
+  if(!errors.length&&!warnings.length)
+    lines.push("✅ Nenhum bug encontrado nesses testes.");
+  else
+    lines.push("Resumo: "+errors.length+" erro(s), "+warnings.length+" aviso(s), "
+      +passed.length+" coisa(s) que passaram.");
+  if(errors.length){
+    lines.push("","❌ Erros encontrados:");
+    errors.forEach(function(e,i){lines.push((i+1)+". "+e);});
+  }
+  if(warnings.length){
+    lines.push("","⚠️ Avisos (conferir, pode ser falso alarme):");
+    warnings.forEach(function(w,i){lines.push((i+1)+". "+w);});
+  }
+  if(passed.length){
+    lines.push("","✅ O que passou:");
+    passed.forEach(function(p){lines.push("- "+p);});
+  }
+  lines.push("","🔎 Testes que o Neo fez:");
+  tests.forEach(function(t){lines.push("- "+t);});
+  lines.push("","Limite honesto: é um teste automático básico dentro do Neo — ele não joga a fase inteira, "
+    +"não testa som, login nem pagamento, e botão sem mudança visível pode ter efeito que o teste não enxerga. "
+    +"O código testado não saiu do aparelho; este relatório só chega no Gunko quando o João copia/compartilha e cola lá.");
+  return {text:lines.join("\n"),errors:errors.length,warnings:warnings.length};
+}
+function closeTester(){
+  var ov=$("testerOverlay");
+  if(ov)ov.classList.remove("open");
+  var frame=$("testerFrame");
+  if(frame)frame.srcdoc="";
+  if(testerRun)testerRun.cancelled=true;
+  testerRun=null;
+}
+function startTester(proj){
+  if(!proj){toast("Projeto não encontrado neste aparelho.");return;}
+  testerProject=proj;
+  closeOverlay("projectsOverlay");closePreview();closeSidebar();
+  $("testerTitle").textContent="🧪 Testando: "+proj.title;
+  $("testerLog").innerHTML="";
+  $("testerReport").textContent="";
+  $("testerReport").classList.remove("show");
+  $("testerActions").style.display="none";
+  testerReportText="";
+  $("testerOverlay").classList.add("open");
+  runTester(proj).catch(function(err){
+    testerLog("O testador tropeçou: "+(err&&err.message?err.message:"erro desconhecido")
+      +" — tenta Testar de novo.");
+  });
+}
+async function runTester(proj){
+  var token=uid()+Math.random().toString(36).slice(2,8);
+  var run={token:token,project:proj,errors:[],console:[],resources:[],
+    waiters:[],clicks:[],cancelled:false,started:Date.now(),lastInspect:null};
+  testerRun=run;
+  testerLog("Lendo o código do projeto…");
+  var stat=testerStaticChecks(proj.code);
+  testerLog("Abrindo “"+proj.title+"” na prévia isolada, com o espião ligado…");
+  $("testerFrame").srcdoc=instrumentProject(proj.code,token);
+  await testerSleep(1100);
+  if(run.cancelled)return;
+  var initial=await testerInspect(2500);
+  if(!initial&&!run.cancelled){
+    testerLog("Ainda sem resposta da prévia — esperando mais um pouco…");
+    await testerSleep(1200);
+    initial=await testerInspect(2500);
+  }
+  if(run.cancelled)return;
+  if(initial){
+    testerLog("Carregou: “"+(initial.title||"sem título")+"”, "
+      +initial.visibleCount+" elemento(s) visível(is), "
+      +initial.textLength+" caractere(s) de texto.");
+    if(run.errors.length)
+      testerLog("Já capturei "+run.errors.length+" erro(s) na abertura.");
+    var candidates=testerSafeCandidates(initial);
+    if(candidates.length)
+      testerLog("Vou clicar em "+candidates.length+" botão(ões) seguro(s), um por vez…");
+    for(var i=0;i<candidates.length;i++){
+      if(run.cancelled)return;
+      var cand=candidates[i];
+      var errBefore=run.errors.length+run.console.filter(function(c){return c.level==="error";}).length;
+      var waitClick=testerWait("clicked",1500);
+      testerSend("click",{index:cand.index});
+      var ack=await waitClick;
+      await testerSleep(650);
+      var after=await testerInspect(2000);
+      var errAfter=run.errors.length+run.console.filter(function(c){return c.level==="error";}).length;
+      run.clicks.push({label:cand.label,ok:!!(ack&&ack.ok),
+        reason:ack?ack.reason:"sem confirmação do clique",
+        changed:!!(ack&&ack.before&&after&&ack.before!==after.signature),
+        newErrors:Math.max(0,errAfter-errBefore)});
+      testerLog("Cliquei em “"+(cand.label||"botão sem rótulo")+"”: "
+        +(!ack||!ack.ok?"não deu pra clicar"
+          :errAfter>errBefore?"gerou erro"
+          :run.clicks[run.clicks.length-1].changed?"a tela mudou ✓"
+          :"sem mudança visível"));
+    }
+    var hasCanvas=(initial.canvases||[]).some(function(c){return c.visible;});
+    if(hasCanvas&&!run.cancelled){
+      var errB=run.errors.length;
+      var waitCanvas=testerWait("canvasClicked",1500);
+      testerSend("canvas");
+      var ackC=await waitCanvas;
+      await testerSleep(650);
+      var afterC=await testerInspect(2000);
+      run.clicks.push({canvas:true,label:"canvas",ok:!!(ackC&&ackC.ok),
+        reason:ackC?ackC.reason:"sem confirmação do clique",
+        changed:!!(ackC&&ackC.before&&afterC&&ackC.before!==afterC.signature),
+        newErrors:Math.max(0,run.errors.length-errB)});
+      testerLog("Toquei no meio do canvas: "
+        +(!ackC||!ackC.ok?"não deu pra tocar"
+          :run.clicks[run.clicks.length-1].changed?"a tela mudou ✓":"sem mudança visível"));
+    }
+  }else{
+    testerLog("A prévia não respondeu à inspeção.");
+  }
+  if(run.cancelled)return;
+  var final=initial?await testerInspect(2000):null;
+  var report=buildTesterReport(proj,run,stat,initial,final||run.lastInspect);
+  testerReportText=report.text;
+  $("testerReport").textContent=report.text;
+  $("testerReport").classList.add("show");
+  $("testerActions").style.display="flex";
+  testerLog(report.errors||report.warnings
+    ? "Teste pronto: "+report.errors+" erro(s) e "+report.warnings+" aviso(s). Relatório abaixo — Avisar o Gunko leva ele pra ponte."
+    : "Teste pronto: nenhum bug encontrado nesses testes. 🎉");
+}
+function handleTesterCommand(text){
+  var t=" "+normalizeForCompare(text)+" ";
+  if(!/^\s*(neo\s+)?(testa|testar|procura bugs|procurar bugs|caca bugs|testador)\b/.test(t)
+     &&t.indexOf(" procurar bugs ")<0&&t.indexOf(" procura bugs ")<0)
+    return false;
+  var c=activeChat();
+  var proj=c&&c.projectId?projectById(c.projectId):null;
+  if(proj){startTester(proj);return true;}
+  openProjects();
+  toast("Escolhe um projeto e toca em 🧪 Testar e procurar bugs — ou cola/importa um HTML aí embaixo.");
+  return true;
+}
+function importAndTest(code){
+  var raw=String(code||"").trim();
+  var extracted=extractProjectCode(raw)||raw;
+  if(!/<(html|body|script|canvas|div|button)[\s>]/i.test(extracted)){
+    setFeedback("importFeedback","err","Isso não parece um HTML de projeto. Cola o código completo (começando com doctype/html) ou importa o arquivo .html.");
+    return;
+  }
+  var proj=saveProject(extracted,projectTitleFrom(extracted,"Projeto importado"),null,null);
+  renderProjects();
+  setFeedback("importFeedback","ok","Guardado como “"+proj.title+"” neste aparelho. Entrando pra testar…");
+  startTester(proj);
+}
+
+/* ---------- ponte + testador: botões ---------- */
+$("openBridgeBtn").addEventListener("click",function(){openBridge({});});
+Array.prototype.forEach.call(document.querySelectorAll("[data-bridge-type]"),function(b){
+  b.addEventListener("click",function(){setBridgeType(b.getAttribute("data-bridge-type"));});
+});
+["bridgeAttachChat","bridgeAttachMemory"].forEach(function(id){
+  $(id).addEventListener("click",function(){
+    this.setAttribute("aria-pressed",this.getAttribute("aria-pressed")==="true"?"false":"true");
+  });
+});
+$("bridgeLocalBtn").addEventListener("click",buildBridgeLocal);
+$("bridgeDraftBtn").addEventListener("click",bridgeDraftWithNeo);
+$("bridgeOutput").addEventListener("input",function(){setBridgeOutput(this.value);});
+$("bridgeCopyBtn").addEventListener("click",function(){
+  var text=$("bridgeOutput").value.trim();
+  if(!text){setFeedback("bridgeFeedback","err","A caixa da mensagem pronta tá vazia. Monta a mensagem primeiro.");return;}
+  copyWithFallback(text,"bridgeFeedback","Copiado ✓ Agora cola na conversa com o Gunko — é assim que chega nele.");
+});
+$("bridgeShareBtn").addEventListener("click",function(){
+  var text=$("bridgeOutput").value.trim();
+  if(!text){setFeedback("bridgeFeedback","err","A caixa da mensagem pronta tá vazia. Monta a mensagem primeiro.");return;}
+  shareOrCopy(text,"Mensagem pro Gunko (via Neo)","bridgeFeedback",
+    "Compartilhado ✓ Se tu mandou pro Gunko, chegou nele por ti — o Neo não enviou sozinho.");
+});
+$("bridgeDownloadBtn").addEventListener("click",function(){
+  var text=$("bridgeOutput").value.trim();
+  if(!text){setFeedback("bridgeFeedback","err","A caixa da mensagem pronta tá vazia. Monta a mensagem primeiro.");return;}
+  download("mensagem-pro-gunko.txt",text,"text/plain");
+  setFeedback("bridgeFeedback","ok","Baixado mensagem-pro-gunko.txt ✓");
+});
+$("bridgeReturnBtn").addEventListener("click",function(){
+  var text=$("bridgeReturn").value.trim();
+  if(!text){setFeedback("bridgeFeedback","err","Cola a resposta do Gunko na caixa primeiro.");return;}
+  if(busy){setFeedback("bridgeFeedback","err","Espera o Neo terminar a resposta atual (ou toca em parar) antes de trazer a do Gunko.");return;}
+  $("bridgeReturn").value="";
+  closeOverlay("bridgeOverlay");
+  sendMessage("Resposta do Gunko que eu colei aqui pela ponte (continua a partir dela; tu não falou com ele direto):\n\n"+text);
+});
+$("testerCloseBtn").addEventListener("click",closeTester);
+$("testerRerunBtn").addEventListener("click",function(){
+  if(testerProject)startTester(testerProject);
+});
+$("previewTesterBtn").addEventListener("click",function(){
+  var proj=currentPreviewId?projectById(currentPreviewId):null;
+  if(proj)startTester(proj);
+  else toast("Abre um projeto primeiro pra eu testar.");
+});
+$("testerNotifyBtn").addEventListener("click",function(){
+  if(!testerReportText||!testerProject)return;
+  openBridge({type:"pedido",
+    idea:"Gunko, o Neo testou meu projeto “"+testerProject.title+"” e montou este relatório de bugs. Me ajuda a corrigir o que for bug de verdade?",
+    finalText:"Gunko, aviso da ponte do Neo — tô colando eu mesmo daqui.\n\n"
+      +"O Neo entrou no meu projeto “"+testerProject.title+"”, testou ele na prévia isolada e montou este relatório:\n\n"
+      +testerReportText
+      +"\n\nMe ajuda a corrigir o que for bug de verdade? Se algum item for falso alarme do teste automático, me fala."});
+});
+$("testerCopyBtn").addEventListener("click",function(){
+  if(!testerReportText)return;
+  copyTextToClipboard(testerReportText).then(function(ok){
+    toast(ok?"Relatório copiado ✓ Cola onde quiser, inclusive no Gunko."
+            :"Não consegui copiar automaticamente — seleciona o relatório e copia na mão.");
+  });
+});
+$("testerDownloadBtn").addEventListener("click",function(){
+  if(!testerReportText)return;
+  download("relatorio-de-bugs.txt",testerReportText,"text/plain");
+  toast("Relatório baixado ✓");
+});
+$("testerFixBtn").addEventListener("click",function(){
+  if(!testerProject||!testerReportText)return;
+  if(busy){toast("Espera o Neo terminar (ou toca em parar) antes de pedir a correção.");return;}
+  var proj=testerProject,report=testerReportText;
+  closeTester();
+  var chat={id:uid(),title:"Projeto: "+proj.title,createdAt:Date.now(),projectId:proj.id,
+    messages:[{role:"assistant",at:Date.now(),projectId:proj.id,
+      text:"Testei o **"+proj.title+"** na prévia isolada e montei o relatório de bugs. "
+        +"Manda o pedido aí embaixo que eu corrijo o mesmo projeto e entrego o arquivo completo atualizado — "
+        +"depois tu toca em **🧪 Testar e procurar bugs** de novo pra conferir."}]};
+  chats.unshift(chat);activeId=chat.id;persistChats();
+  setCreatorMode(true);
+  renderAll();
+  fillComposer("Corrige os bugs que o Testador do Neo achou no meu projeto “"+proj.title
+    +"” e entrega o arquivo completo atualizado, sem quebrar o que já funciona. "
+    +"Se algum aviso for falso alarme, ignora ele. Relatório:\n\n"+report.slice(0,6000));
+});
+$("importTestBtn").addEventListener("click",function(){
+  importAndTest($("importCodeInput").value);
+});
+$("importFileBtn").addEventListener("click",function(){$("importFileInput").click();});
+$("importFileInput").addEventListener("change",function(){
+  var file=this.files&&this.files[0];
+  this.value="";
+  if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    $("importCodeInput").value=String(reader.result||"");
+    setFeedback("importFeedback","ok","Arquivo “"+file.name+"” carregado. Toca em Guardar e testar bugs.");
+  };
+  reader.onerror=function(){
+    setFeedback("importFeedback","err","Não consegui ler esse arquivo. Tenta colar o código na caixa.");
+  };
+  reader.readAsText(file);
+});
+
+
 /* ---------- início ---------- */
 if(!activeChat()&&chats.length)activeId=chats[0].id;
 persistConfig();
 renderAll();
 })();
 </script>
-<button id="neo-install" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:9999;background:linear-gradient(90deg,#22d3ee,#8b5cf6);color:#fff;border:0;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.45)">⬇ Instalar o Neo no celular</button><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}(function(){var p=null,b=document.getElementById("neo-install");window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();p=e;b.style.display="block"});b.onclick=function(){if(p){p.prompt();p.userChoice.then(function(){b.style.display="none";p=null})}};window.addEventListener("appinstalled",function(){b.style.display="none"})})()</script></body>
+<button id="installNeo" style="display:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9999;padding:12px 20px;border-radius:999px;border:0;background:#7c5cff;color:#fff;font-weight:700">⬇ Instalar o Neo no celular</button><script>let dp;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;document.getElementById("installNeo").style.display="block"});document.getElementById("installNeo").onclick=async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null;document.getElementById("installNeo").style.display="none"}};if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script></body>
 </html>
