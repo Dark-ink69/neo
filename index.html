@@ -55,8 +55,14 @@
    pedido=...); ele envia o pedido uma vez numa conversa nova
    e limpa o parâmetro da URL pra não reenviar ao recarregar.
    Configuração > Chamar o Neo de fora liga/desliga o envio
-   automático. Limite: age dentro do app; não controla outros
-   apps nem o celular sem permissão especial do Android.
+   automático. Bolha flutuante: o botão abre neo://bolha; o
+   APK intercepta, pede a permissão Android de sobrepor a
+   outros apps se faltar e liga a bolha com a logo — tocar
+   abre mini conversa por cima do app atual, arrastar move,
+   fechar recolhe pra bolha. Desenhar um N na tela inteira
+   não dá sem bloquear os toques do outro app, então o gesto
+   é tocar na bolha. Limite: age dentro do app/bolha; não
+   controla outros apps nem lê a conversa neles.
    Comportamento: parceiro direto estilo Gunko + guarda
    anti-repetição (resposta igual/parecida com as últimas é
    descartada e ele tenta de novo: outro provedor, temperatura
@@ -390,6 +396,15 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
 .outside-link{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--accent);word-break:break-all;background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-top:8px}
 .outside-actions{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
 .outside-actions .btn{flex:1 1 140px;min-height:48px;font-size:14px}
+.outside-actions a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+/* bolha flutuante sobre outros apps (APK: neo://bolha) */
+.bubble-box{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.bubble-box h4{font-family:Sora,system-ui,sans-serif;font-size:15px;margin:0 0 8px}
+.bubble-preview{display:flex;align-items:center;gap:13px;margin:12px 0 4px}
+.bubble-preview .neo-logo{width:54px;height:54px;border-radius:50%;
+  box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 2px rgba(34,211,238,.45),0 0 18px rgba(240,86,224,.35)}
+.bubble-preview p{margin:0;color:var(--muted);font-size:13.5px}
+.bubble-box .bubble-note{color:var(--muted);font-size:13.5px;margin:10px 0 0}
 .feedback{margin-top:14px;font-size:14px;border-radius:12px;padding:11px 14px;display:none}
 .feedback.ok{display:block;background:rgba(52,211,153,.13);border:1px solid rgba(52,211,153,.4);color:var(--text)}
 .feedback.err{display:block;background:var(--err-bg);border:1px solid var(--err-line);color:var(--err-text)}
@@ -794,6 +809,39 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
         No app instalado, o atalho fica segurando o ícone do Neo. No navegador, o botão acima
         instala/adiciona quando o aparelho permite; se não permitir, usa o menu ⋮ do navegador →
         “Adicionar à tela inicial”.</p>
+
+      <div class="bubble-box" id="bubbleBox">
+        <h4>🫧 Bolha flutuante do Neo</h4>
+        <p style="color:var(--muted);font-size:14.5px;margin:0">
+          Pra falar com o Neo <b style="color:var(--text)">sem sair do que tu tá fazendo</b> — conversando
+          com um amigo, por exemplo. Liga a bolha e a logo do Neo fica
+          <b style="color:var(--text)">flutuando por cima dos outros apps</b>: toca nela e uma
+          mini conversa abre por cima do app atual. <b style="color:var(--text)">Arrasta</b> a bolha
+          pra mudar ela de lugar, e <b style="color:var(--text)">fechar</b> a mini conversa recolhe
+          ela de volta pra bolha.</p>
+        <div class="bubble-preview">
+          <div class="neo-logo" role="img" aria-label="Bolha flutuante com a logo do Neo"></div>
+          <p><b style="color:var(--text)">Um toque na bolha</b> e o Neo aparece pra conversar,
+            por cima do app que tiver aberto.</p>
+        </div>
+        <div class="outside-actions">
+          <a class="btn primary" id="bubbleBtn" href="neo://bolha">🫧 Ligar a bolha flutuante</a>
+        </div>
+        <p class="bubble-note">
+          Na primeira vez, o Android pede a permissão de
+          <b style="color:var(--text)">“aparecer sobre outros apps”</b> — permite pro Neo e a bolha
+          aparece. Isso funciona no <b style="color:var(--text)">app instalado (APK)</b>; no navegador
+          a bolha não tem como flutuar sobre os outros apps.</p>
+        <p class="bubble-note">
+          E desenhar um <b style="color:var(--text)">N na tela</b> pra chamar ele? Isso não dá de verdade:
+          pra escutar o desenho em qualquer app, o Neo teria que cobrir a tela inteira e
+          <b style="color:var(--text)">roubaria todos os toques</b> do outro app — tu não conseguiria nem
+          conversar com teu amigo. Então o gesto é <b style="color:var(--text)">tocar na bolha</b>:
+          um toque e ele aparece.</p>
+        <p class="bubble-note">
+          Na bolha ele conversa, pesquisa e cria igual aqui dentro — mas
+          <b style="color:var(--text)">não controla o outro app nem lê tua conversa</b> com teu amigo.</p>
+      </div>
     </div>
     <label class="switch-row">
       <span class="sw-t"><b>Aceitar pedidos de fora automaticamente</b><span>Ligado: pedido que chega de atalho, compartilhamento ou link é enviado sozinho numa conversa nova. Desligado: o Neo só cola o pedido na caixa de mensagem pra tu conferir e tocar em enviar.</span></span>
@@ -6103,6 +6151,17 @@ $("outsideTestBtn").addEventListener("click",function(){
   var auto=$("outsideToggle").checked;
   closeOverlay("configOverlay");
   dispatchOutsideRequest(text,auto);
+});
+/* bolha flutuante: o link neo://bolha é interceptado pelo APK,
+   que pede a permissão de sobrepor a outros apps (se faltar) e
+   liga a bolha com a logo. Aqui só avisa o que vai acontecer;
+   no navegador o link não tem pra onde ir, então o aviso explica. */
+$("bubbleBtn").addEventListener("click",function(){
+  toast("🫧 Ligando a bolha… se o Android pedir “aparecer sobre outros apps”, permite pro Neo.");
+  setFeedback("configFeedback","ok",
+    "Bolha flutuante: no app instalado, permite “aparecer sobre outros apps” pro Neo e a bolha "
+    +"com a logo aparece por cima dos outros apps. Toca nela pra conversar sem sair do app atual; "
+    +"arrasta pra mover, fechar recolhe. No navegador a bolha não funciona — só no APK.");
 });
 
 /* ---------- início ---------- */
