@@ -28,12 +28,17 @@
    Conexões: web/Wikipedia/música/clima/câmbio/notícias
    grátis sem chave + conexão personalizada (API do usuário,
    chave só no aparelho).
-   Gunko: uma conversa só (histórico no aparelho), campo de
-   escrever e um botão Enviar que abre o compartilhamento
-   do celular com o texto pronto — o Neo NÃO entra sozinho
-   no Muse; quem confirma é o usuário. Colar resposta do
-   Gunko guarda a resposta no histórico. Gunko -> Neo usa
-   o mesmo cérebro grátis, compartilhando os limites.
+   Gunko: uma conversa só (histórico no aparelho) com caixa
+   de correio no GitHub do próprio Neo (repo público
+   Dark-ink69/neo). Enviar abre issues/new com título/corpo
+   pré-preenchidos e marcador [neo-ponte] + id; o usuário só
+   confirma em "Submit new issue" uma vez. Ao abrir a tela
+   (e ao voltar pra ela), o Neo consulta a API pública do
+   GitHub sem chave, acha a issue pelo marcador e mostra no
+   histórico comentários "GUNKO → NEO:" sozinho, sem colar.
+   Issue pública = qualquer um lê: nunca senha/dado sensível.
+   Copiar/compartilhar/colar ficam como plano B discreto.
+   Gunko -> Neo usa o mesmo cérebro grátis, mesmos limites.
    Testador de projetos: roda o projeto na prévia isolada com
    espião injetado (erros/console/recursos/overflow/cliques
    seguros) e monta relatório de bugs; "Avisar o Gunko"
@@ -460,6 +465,15 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
 .bridge-paste-btn{width:100%;min-height:46px;border-radius:13px;border:1px dashed var(--line);
   background:transparent;color:var(--muted);font-weight:700;font-size:14px;margin-bottom:9px}
 .bridge-paste-btn:hover{color:var(--text);border-color:var(--accent)}
+.bridge-note{margin:0 0 9px;font-size:12px;line-height:1.45;color:var(--faint)}
+.bridge-note b{color:var(--muted)}
+.bridge-mail-status{font-size:12px;color:var(--faint);line-height:1.45;margin:0 0 8px}
+.bridge-mail-status:empty{display:none}
+.bridge-tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.bridge-tools button{flex:1 1 auto;min-height:38px;padding:5px 10px;border-radius:11px;
+  border:1px dashed var(--line);background:transparent;color:var(--muted);
+  font-weight:700;font-size:12.5px}
+.bridge-tools button:hover{color:var(--text);border-color:var(--accent)}
 .bridge-composer{display:flex;gap:8px;align-items:flex-end;background:var(--panel);
   border:1px solid var(--line);border-radius:20px;padding:7px;transition:border-color .18s,box-shadow .18s}
 .bridge-composer:focus-within{border-color:var(--accent);box-shadow:var(--glow)}
@@ -786,7 +800,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
     <p class="body">Cola o código de um app/jogo em HTML (ou importa o arquivo <span class="mono">.html</span>)
       que o Neo guarda como projeto neste aparelho e já entra pra <b>testar e procurar bugs</b>.
       O teste roda <b>isolado aqui dentro</b> — o código não sai do aparelho;
-      só o relatório sai, se tu copiar/compartilhar ele.</p>
+      só o relatório sai, se tu avisar o Gunko pela caixa do GitHub (ou copiar ele).</p>
     <div class="field">
       <label for="importCodeInput">Código HTML</label>
       <textarea class="input" id="importCodeInput" spellcheck="false" autocapitalize="off"
@@ -883,7 +897,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
       <div class="gunko-av" aria-hidden="true">G</div>
       <div class="bh-t">
         <h2 id="bridgeTitle">Gunko</h2>
-        <p>O Neo não entra sozinho no Muse; enviar abre o compartilhamento pra tu confirmar no Gunko.</p>
+        <p>Enviar abre o GitHub pra confirmar uma vez; o Gunko é avisado e responde ali, e a resposta aparece aqui sozinha.</p>
       </div>
       <button class="icon-btn" type="button" data-close="bridgeOverlay" aria-label="Fechar">✕</button>
     </div>
@@ -902,7 +916,13 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
     <div class="feedback" id="bridgeFeedback" role="status"></div>
 
     <div class="bridge-foot">
-      <button class="bridge-paste-btn" id="bridgePasteBtn" type="button">📋 Colar resposta do Gunko</button>
+      <p class="bridge-note">⚠️ A caixa é uma <b>issue pública</b> no GitHub do Neo — qualquer um pode ler. Nunca manda senha nem dado sensível por aqui.</p>
+      <p class="bridge-mail-status" id="bridgeMailStatus" role="status"></p>
+      <div class="bridge-tools">
+        <button id="bridgeCheckBtn" type="button">↻ Procurar resposta do Gunko</button>
+        <button id="bridgePasteBtn" type="button">📋 Colar resposta</button>
+        <button id="bridgeShareBtn" type="button">Copiar/compartilhar última</button>
+      </div>
       <form class="bridge-composer" id="bridgeForm">
         <textarea id="bridgeInput" rows="1" placeholder="Mensagem pro Gunko…" aria-label="Mensagem pro Gunko"></textarea>
         <button class="bridge-send" id="bridgeSendBtn" type="submit">Enviar</button>
@@ -930,8 +950,9 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
         (sem acesso às tuas conversas, memória ou chaves), captura <b style="color:var(--text)">erros e console</b>,
         confere tela em branco, recursos que falharam e vazamento pra fora da tela do celular,
         e <b style="color:var(--text)">clica nos botões seguros</b> pra ver quem não responde.
-        O código não sai do aparelho. O relatório só chega no Gunko quando
-        <b style="color:var(--text)">tu confirma no compartilhamento</b> — sem envio automático fingido.</p>
+        O código não sai do aparelho. <b style="color:var(--text)">Avisar o Gunko</b> abre o GitHub
+        com o relatório preenchido: tu confirma uma vez em <b style="color:var(--text)">Submit new issue</b>,
+        ele é avisado e a resposta dele aparece na conversa sozinha.</p>
       <ul class="tester-log" id="testerLog"></ul>
       <div class="tester-report" id="testerReport"></div>
       <div class="tester-actions" id="testerActions" style="display:none">
@@ -1001,10 +1022,12 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
       ele testa na hora, chama quando for relevante e responde com o retorno.
       A chave fica <b>só no aparelho</b> e só é enviada pra URL que tu cadastrou.</p>
     <p class="body">E tem a <b>conversa com o Gunko</b> e o <b>🧪 Testador de projetos</b>.
-      Com o Gunko é uma tela só, igual conversa: escreve, toca em <b>Enviar</b> e abre o
-      compartilhamento do celular com o texto pronto — tu escolhe o Muse e confirma.
-      O Neo <b>não entra sozinho no Muse</b> e não finge envio automático.
-      Quando o Gunko responder, toca em <b>Colar resposta do Gunko</b> e a resposta entra no histórico.
+      Com o Gunko é uma tela só, igual conversa, com <b>caixa de correio no GitHub do próprio Neo</b>
+      (repositório público <span class="mono">Dark-ink69/neo</span>): escreve, toca em <b>Enviar</b> e abre o
+      GitHub com tudo preenchido — tu só confirma uma vez em <b>Submit new issue</b>. O Gunko é avisado,
+      responde comentando na issue e <b>a resposta aparece aqui sozinha</b> quando tu abre a conversa
+      (o Neo procura na API pública do GitHub, sem chave). Sem fingir envio invisível:
+      quem confirma a issue é tu. Copiar/compartilhar/colar continuam como plano B.
       No sentido contrário, quando o Gunko pergunta ao Neo, ele usa o <b>mesmo cérebro grátis</b>
       daqui, <b>compartilhando os limites</b> — da rede dele pode falhar por limite/IP.
       No testador, o Neo <b>entra nos projetos</b> do Modo Criador (e em HTML colado/importado),
@@ -1026,7 +1049,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent2)}
       pra Wikipedia/DuckDuckGo, em pergunta de música pras fontes de música, e nas conexões de clima/câmbio pros serviços delas (Open-Meteo, Frankfurter).
       Pedido de imagem vai pro Pollinations (image.pollinations.ai); foto anexada pra leitura vai pro serviço de visão grátis que responder
       (LLM7, GrexLabs ou FreeAPI) ou pro Google com a chave — edição com efeito é local, no aparelho, e a foto não sai daqui.
-      Notícias são a exceção: o feed RSS público do G1/BBC é lido pelo intermediário rss2json (api.rss2json.com), que recebe só o endereço do feed — não tua pergunta nem teus dados. Numa conexão personalizada, tua pergunta (e a chave dela, se tiver) vai só pra URL que tu cadastrou. Projetos criados e conexões ficam guardados no aparelho; a prévia roda isolada, sem acesso a conversas, memória ou chaves. A conversa com o Gunko e o testador rodam só no aparelho (o código testado não sai daqui); a mensagem/relatório pro Gunko só sai quando tu confirma no compartilhamento (ou cola o texto copiado) — vai só o texto da mensagem, sem tua conversa nem tua memória junto. Fora as notícias, tudo sai direto do aparelho, sem intermediário. Por isso: nada de senha, código ou dado sensível no modo grátis.</p>
+      Notícias são a exceção: o feed RSS público do G1/BBC é lido pelo intermediário rss2json (api.rss2json.com), que recebe só o endereço do feed — não tua pergunta nem teus dados. Numa conexão personalizada, tua pergunta (e a chave dela, se tiver) vai só pra URL que tu cadastrou. Projetos criados e conexões ficam guardados no aparelho; a prévia roda isolada, sem acesso a conversas, memória ou chaves. O testador roda só no aparelho (o código testado não sai daqui). A conversa com o Gunko usa a caixa de correio no GitHub: a mensagem/relatório só sai quando tu confirma a issue no GitHub (ou usa o plano B de copiar/compartilhar) — vai só o texto da mensagem, sem tua conversa nem tua memória junto, mas a issue é <b>pública</b>: qualquer um pode ler, então nunca manda senha nem dado sensível por ali. Pra procurar a resposta, o Neo lê a API pública do GitHub (issues e comentários do repositório do Neo), sem chave e sem enviar nada teu nessa leitura. Fora as notícias, tudo sai direto do aparelho, sem intermediário. Por isso: nada de senha, código ou dado sensível no modo grátis.</p>
     <div class="readme" id="readmeBox"></div>
     <div class="sheet-actions">
       <button class="btn" id="copyReadmeBtn" type="button">Copiar README</button>
@@ -1066,7 +1089,7 @@ var PRESETS={
 var ANTI_REPEAT_RULE="\n\nRegra anti-repetição (vale sempre): nunca repita uma resposta, frase ou abertura que você já usou nesta conversa. Cada resposta tem que avançar a conversa: responda à última mensagem do usuário, varie as palavras e o começo, e se já respondeu algo parecido, diga só o que é novo ou pergunte o que ele quer aprofundar.";
 var THINK_RULE="\n\nAntes de responder, pense em silêncio: entenda exatamente o que foi pedido, confira conta e fato antes de afirmar, e responda só a parte nova. Se for pergunta de fato e você não tiver certeza, diga que não tem certeza em vez de chutar. Nunca invente nome, número, data ou fonte."
   +"\n\nREGRA DURA ANTI-INVENÇÃO (vale sempre): só afirme artista, autor, ano, data ou qualquer fato se ele estiver literalmente num trecho de fonte pesquisada nesta conversa ou tiver sido dito pelo usuário. Sem fonte confirmando, diga \"não achei confirmação\", mostre o que achou e peça mais detalhe — nunca complete com chute, nunca transforme um nome parecido em outro (ex.: não acrescente \"MC\", sobrenome ou ano que a fonte não mostra). Se o usuário corrigir você, a correção dele é fato prioritário: aceite, não contradiga com invenção e use a correção nas próximas respostas.";
-var BRIDGE_RULE="\n\nCONVERSA COM O GUNKO (vale sempre): o Gunko é o outro assistente do usuário, no Muse. Você NÃO consegue enviar mensagem pra ele nem pra dentro do Muse sozinho, e nunca deve fingir que enviou, avisou ou falou com ele. Se o usuário pedir pra mandar/perguntar/avisar algo ao Gunko, diga pra abrir o Gunko no menu (ou tocar em Mandar pro Gunko numa resposta): é uma conversa só — ele escreve, toca em Enviar e confirma no compartilhamento do celular escolhendo o Muse; a resposta do Gunko ele cola de volta no botão Colar resposta do Gunko. Se o usuário colar aqui uma resposta do Gunko, continue a partir dela normalmente. Quando o Gunko pergunta ao Neo, ele usa o mesmo cérebro grátis (FLM, LLM7, APIsFreeLLM, Pollinations), compartilhando os limites; da rede dele pode falhar por limite/IP. TESTADOR: você consegue entrar nos projetos do Modo Criador (e em HTML colado/importado) pelo botão Testar e procurar bugs em Meus projetos: roda na prévia isolada, captura erros/console/recursos/overflow e clica nos botões seguros, gerando relatório que o usuário avisa o Gunko com um toque em Avisar o Gunko — também sem envio automático.";
+var BRIDGE_RULE="\n\nCONVERSA COM O GUNKO (vale sempre): o Gunko é o outro assistente do usuário, no Muse. A ponte é uma caixa de correio no GitHub do próprio Neo (repo público Dark-ink69/neo): na tela 💬 Gunko, o usuário escreve, toca em Enviar, abre o GitHub com a issue pré-preenchida e ele confirma uma vez em Submit new issue; o Gunko é avisado, responde comentando na issue e a resposta aparece na conversa sozinha quando ele abre a tela. Você NÃO envia nada sozinho nem entra no Muse, e nunca deve fingir que enviou, avisou ou falou com ele — quem confirma a issue é o usuário. Se ele pedir pra mandar/perguntar/avisar algo ao Gunko, diga pra abrir o 💬 Gunko no menu (ou tocar em Mandar pro Gunko numa resposta) e tocar em Enviar. A issue é pública (qualquer um lê): nunca sugira mandar senha ou dado sensível por ali. Se o usuário colar aqui uma resposta do Gunko, continue a partir dela normalmente. Quando o Gunko pergunta ao Neo, ele usa o mesmo cérebro grátis (FLM, LLM7, APIsFreeLLM, Pollinations), compartilhando os limites; da rede dele pode falhar por limite/IP. TESTADOR: você consegue entrar nos projetos do Modo Criador (e em HTML colado/importado) pelo botão Testar e procurar bugs em Meus projetos: roda na prévia isolada, captura erros/console/recursos/overflow e clica nos botões seguros, gerando relatório que o usuário avisa o Gunko em Avisar o Gunko, pela mesma caixa do GitHub.";
 function retryInstruction(n,avoid){
   var openings=(avoid||[]).map(function(t){
     return normalizeForCompare(t).split(" ").slice(0,6).join(" ");
@@ -4885,12 +4908,14 @@ var README=[
 "- **Conexões** prontas grátis sem chave, com liga/desliga:",
 "  busca web, Wikipedia, música, **clima (Open-Meteo)**,",
 "  **câmbio (Frankfurter/BCE)** e **notícias (G1 via RSS)**",
-"- **Gunko**: uma conversa só, igual chat — escreve, toca",
-"  em **Enviar** e abre o compartilhamento do celular com",
-"  o texto pronto pra confirmar no Muse; a resposta dele",
-"  entra com **Colar resposta do Gunko**. O Neo **não entra",
-"  sozinho** no Muse; Gunko -> Neo usa o mesmo cérebro",
-"  grátis, compartilhando os limites (pode falhar lá)",
+"- **Gunko**: uma conversa só, igual chat, com caixa de",
+"  correio neste repositório — escreve, toca em **Enviar**,",
+"  abre a issue pré-preenchida e confirma uma vez em",
+"  **Submit new issue**; o Gunko é avisado, responde",
+"  comentando na issue (`GUNKO → NEO: …`) e a resposta",
+"  aparece na conversa sozinha (API pública do GitHub,",
+"  sem chave). Issue pública: nada de senha/dado sensível.",
+"  Gunko -> Neo usa o mesmo cérebro grátis, mesmos limites",
 "- **Testador de projetos**: o Neo entra nos projetos (e em",
 "  HTML colado/importado), roda na prévia isolada capturando",
 "  erros/console/recursos falhos/tela em branco/overflow e",
@@ -4994,10 +5019,11 @@ var README=[
 "(LLM7/GrexLabs/FreeAPI) + OCR/cores locais, edição via",
 "canvas no aparelho. Conexões: Open-Meteo (clima),",
 "Frankfurter (câmbio), RSS",
-"público via rss2json (notícias). Gunko/testador: histórico",
-"e teste são locais; relatório/mensagem pro Gunko só sai",
-"quando o usuário confirma no compartilhamento (ou cola o",
-"texto copiado), só o texto da mensagem. APIs (GET/POST",
+"público via rss2json (notícias). Gunko: caixa de correio",
+"em issues deste repo (públicas) via link pré-preenchido +",
+"leitura da API pública do GitHub sem chave; a mensagem só",
+"sai quando o usuário confirma a issue. Testador é local.",
+"APIs (GET/POST",
 "JSON, chave só no aparelho). Criador: HTML completo num",
 "arquivo só, prévia em iframe isolado, projetos no aparelho.",
 "Turbo opcional:",
@@ -5019,16 +5045,20 @@ $("downloadReadmeBtn").addEventListener("click",function(){
 
 /* ============================================================
    GUNKO (UMA CONVERSA SÓ) + TESTADOR DE PROJETOS
-   Gunko: histórico guardado no aparelho, campo de escrever
-   e um botão Enviar. Enviar guarda a mensagem no histórico
-   e abre direto o compartilhamento do celular com o texto
-   pronto (sem compartilhar, copia e avisa pra colar).
-   O Neo NÃO entra sozinho no Muse e nunca finge que
-   enviou: quem confirma é o usuário. Colar resposta do
-   Gunko lê a área de transferência quando permitido ou
-   abre um campo único de colar; a resposta entra no
-   histórico como mensagem do Gunko. Gunko -> Neo usa o
-   mesmo cérebro grátis, compartilhando os limites.
+   Caixa de correio no GitHub do próprio Neo (repo público
+   Dark-ink69/neo): Enviar guarda a mensagem no histórico
+   (com id) e abre issues/new pré-preenchido — título curto
+   "NEO → GUNKO: …", corpo com a mensagem completa e o
+   marcador único [neo-ponte] + id. O usuário só confirma
+   em "Submit new issue" uma vez; nada de envio invisível
+   nem mini-Gunko fingido. Ao abrir a tela (e ao voltar pra
+   ela), checkBridgeMailbox consulta a API pública do
+   GitHub sem chave, acha a issue pelo marcador e importa
+   comentários "GUNKO → NEO:" pro histórico sozinho
+   (dedupe pelo id do comentário). Issue pública: a tela
+   avisa pra nunca mandar senha/dado sensível. Copiar/
+   compartilhar/colar = plano B discreto. Gunko -> Neo usa
+   o mesmo cérebro grátis, compartilhando os limites.
    Testador: roda o projeto na prévia isolada com um espião
    injetado no HTML (erros, console, recursos, overflow,
    cliques seguros) e monta relatório honesto, sem inventar
@@ -5055,12 +5085,13 @@ function bridgeTime(at){
 }
 function bridgeStatusLabel(m){
   if(m.from==="gunko")return "resposta do Gunko";
+  if(m.status==="respondida")return "na caixa do Gunko ✓ · ele respondeu";
+  if(m.status==="enviada")return "na caixa do Gunko ✓"+(m.issueNumber?" (issue #"+m.issueNumber+")":"")+" · esperando resposta";
   return {
-    aguardando:"enviada pro Gunko · confirma no compartilhamento",
-    enviada:"enviada pro Gunko ✓",
-    copiada:"copiada · é só colar no Gunko",
-    cancelada:"não confirmada · toca em Enviar de novo",
-    manual:"copia o texto da caixa e cola no Gunko"
+    aguardando:"confirma no GitHub em “Submit new issue” pra chegar no Gunko",
+    copiada:"copiada · é só colar onde quiser",
+    cancelada:"não confirmada · toca em Abrir no GitHub",
+    manual:"copia o texto da caixa e cola onde quiser"
   }[m.status]||"pra o Gunko";
 }
 function renderBridgeHistory(){
@@ -5069,14 +5100,15 @@ function renderBridgeHistory(){
   if(!bridgeHistory.length){
     box.innerHTML='<div class="bridge-empty"><b>Fala com o Gunko daqui</b>'
       +'Escreve a mensagem aqui embaixo e toca em <b style="display:inline;font-size:15px">Enviar</b>. '
-      +'Abre o compartilhamento do celular: escolhe o Muse e confirma. '
-      +'Quando ele responder, toca em “Colar resposta do Gunko”.</div>';
+      +'Abre o GitHub com tudo preenchido: confirma uma vez em “Submit new issue” e o Gunko é avisado. '
+      +'A resposta dele aparece aqui sozinha.</div>';
     return;
   }
   box.innerHTML=bridgeHistory.map(function(m){
     var me=m.from!=="gunko";
     var actions=me
-      ?'<button type="button" data-bridge-resend="'+esc(m.id)+'">Enviar de novo</button>'
+      ?'<button type="button" data-bridge-resend="'+esc(m.id)+'">'+(m.issueNumber?"Ver no GitHub":"Abrir no GitHub")+'</button>'
+       +'<button type="button" data-bridge-copy="'+esc(m.id)+'">Copiar</button>'
       :'<button type="button" data-bridge-continue="'+esc(m.id)+'">Continuar com o Neo</button>';
     return '<div class="g-msg '+(me?"me":"gunko")+'">'
       +'<div class="g-av '+(me?"me":"gunko")+'" aria-hidden="true">'+(me?"Tu":"G")+'</div>'
@@ -5088,7 +5120,14 @@ function renderBridgeHistory(){
     b.addEventListener("click",function(){
       var id=b.getAttribute("data-bridge-resend");
       for(var i=0;i<bridgeHistory.length;i++)
-        if(bridgeHistory[i].id===id){shareBridgeEntry(bridgeHistory[i]);return;}
+        if(bridgeHistory[i].id===id){openBridgeIssue(bridgeHistory[i]);return;}
+    });
+  });
+  Array.prototype.forEach.call(box.querySelectorAll("[data-bridge-copy]"),function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-bridge-copy");
+      for(var i=0;i<bridgeHistory.length;i++)
+        if(bridgeHistory[i].id===id){finishBridgeCopy(bridgeHistory[i]);return;}
     });
   });
   Array.prototype.forEach.call(box.querySelectorAll("[data-bridge-continue]"),function(b){
@@ -5123,35 +5162,170 @@ function finishBridgeCopy(entry){
   return copyTextToClipboard(entry.final).then(function(ok){
     if(ok){
       entry.status="copiada";
-      setFeedback("bridgeFeedback","ok","Copiado ✓ É só colar no Gunko.");
+      setFeedback("bridgeFeedback","ok","Copiado ✓ Cola onde quiser — pelo Enviar, a resposta do Gunko volta sozinha.");
     }else{
       entry.status="manual";
       var input=$("bridgeInput");
       input.value=entry.final;bridgeAutoGrow();input.focus();input.select();
-      setFeedback("bridgeFeedback","err","Não consegui copiar sozinho. O texto tá selecionado na caixa: copia e cola no Gunko.");
+      setFeedback("bridgeFeedback","err","Não consegui copiar sozinho. O texto tá selecionado na caixa: copia e cola onde quiser.");
     }
     persistBridge();renderBridgeHistory();
     return ok;
   });
 }
-function shareBridgeEntry(entry){
+/* caixa de correio: issue pública no GitHub do próprio Neo */
+var BRIDGE_REPO="Dark-ink69/neo";
+var bridgeChecking=false,bridgeLastCheck=0;
+function bridgeMarker(entry){return "[neo-ponte] "+entry.id;}
+function bridgeIssueTitle(entry){
+  var t=String(entry.text||entry.final||"").replace(/\s+/g," ").trim()
+    .replace(/^gunko[,!]?\s*/i,"");
+  if(t.length>64)t=t.slice(0,64).trim()+"…";
+  return "NEO → GUNKO: "+(t||"mensagem");
+}
+function bridgeIssueLink(entry){
+  var body=String(entry.final||entry.text||"").trim(),truncated=false;
+  if(body.length>5500){
+    body=body.slice(0,5500).trim()
+      +"\n\n[…cortado pelo limite do link — o texto completo foi copiado no aparelho do João pra colar aqui se precisar.]";
+    truncated=true;
+  }
+  body+="\n\n---\n"+bridgeMarker(entry)
+    +"\nCaixa de correio Neo → Gunko: Gunko, responde comentando nesta issue começando com \"GUNKO → NEO:\" — o Neo lê a resposta daqui e mostra na conversa sozinho.";
+  return {
+    url:"https://github.com/"+BRIDGE_REPO+"/issues/new?title="
+      +encodeURIComponent(bridgeIssueTitle(entry))
+      +"&body="+encodeURIComponent(body),
+    truncated:truncated
+  };
+}
+function openBridgeIssue(entry){
+  if(!entry)return Promise.resolve(false);
+  setFeedback("bridgeFeedback","","");
+  if(entry.issueNumber&&entry.issueUrl){
+    var w0=null;
+    try{w0=window.open(entry.issueUrl,"_blank","noopener");}catch(e){}
+    setFeedback("bridgeFeedback","ok","Essa já tá na caixa do Gunko (issue #"+entry.issueNumber+") ✓"
+      +(w0?" Abri ela no GitHub.":""));
+    return Promise.resolve(true);
+  }
+  if(entry.status!=="respondida")entry.status="aguardando";
+  persistBridge();renderBridgeHistory();
+  var link=bridgeIssueLink(entry),win=null;
+  try{win=window.open(link.url,"_blank","noopener");}catch(e){}
+  if(link.truncated)copyTextToClipboard(entry.final);
+  if(win){
+    setFeedback("bridgeFeedback","ok","Abri o GitHub com tudo preenchido ✓ Só toca em “Submit new issue” uma vez — aí o Gunko é avisado."
+      +(link.truncated?" O texto era grande e foi cortado no link; o completo tá copiado pra colar na issue se precisar.":""));
+    return Promise.resolve(true);
+  }
+  var fb=$("bridgeFeedback");
+  fb.className="feedback err";
+  fb.innerHTML='O aparelho bloqueou abrir o GitHub. <a href="'+esc(link.url)
+    +'" target="_blank" rel="noopener" style="color:inherit;font-weight:800;text-decoration:underline">Toca aqui pra abrir a issue preenchida</a> e confirma em “Submit new issue”.';
+  return Promise.resolve(false);
+}
+function bridgeMailStatus(text){
+  var el=$("bridgeMailStatus");
+  if(el)el.textContent=text||"";
+}
+function checkBridgeMailbox(manual,force){
+  var pending=bridgeHistory.filter(function(m){return m.from!=="gunko";});
+  if(bridgeChecking)return Promise.resolve(false);
+  if(!pending.length){
+    if(manual)bridgeMailStatus("Nenhuma mensagem enviada ainda — escreve aqui embaixo e toca em Enviar.");
+    return Promise.resolve(false);
+  }
+  var now=Date.now();
+  if(!manual&&!force&&now-bridgeLastCheck<20000)return Promise.resolve(false);
+  bridgeChecking=true;bridgeLastCheck=now;
+  if(manual)bridgeMailStatus("Procurando resposta do Gunko no GitHub…");
+  var api="https://api.github.com/repos/"+BRIDGE_REPO;
+  return fetch(api+"/issues?state=all&per_page=50&sort=created&direction=desc",
+      {headers:{"Accept":"application/vnd.github+json"}})
+    .then(function(r){
+      if(!r.ok)throw new Error("github "+r.status);
+      return r.json();
+    })
+    .then(function(issues){
+      if(!Array.isArray(issues))throw new Error("github resposta estranha");
+      var jobs=[];
+      pending.forEach(function(entry){
+        var issue=null;
+        for(var i=0;i<issues.length;i++){
+          var it=issues[i];
+          if(it.pull_request)continue;
+          if(((it.title||"")+"\n"+(it.body||"")).indexOf(bridgeMarker(entry))>=0){issue=it;break;}
+        }
+        if(!issue)return;
+        entry.issueNumber=issue.number;
+        entry.issueUrl=issue.html_url;
+        if(entry.status==="aguardando"||entry.status==="cancelada")entry.status="enviada";
+        if(issue.comments>0){
+          jobs.push(fetch(api+"/issues/"+issue.number+"/comments?per_page=100",
+              {headers:{"Accept":"application/vnd.github+json"}})
+            .then(function(r){return r.ok?r.json():[];})
+            .then(function(comments){return {entry:entry,comments:Array.isArray(comments)?comments:[]};})
+            .catch(function(){return {entry:entry,comments:[]};}));
+        }
+      });
+      return Promise.all(jobs);
+    })
+    .then(function(results){
+      var fresh=0;
+      (results||[]).forEach(function(res){
+        res.comments.forEach(function(c){
+          var body=String(c.body||"").trim();
+          var m=body.match(/^GUNKO\s*(?:→|->)\s*NEO\s*:\s*/i);
+          if(!m)return;
+          for(var i=0;i<bridgeHistory.length;i++)
+            if(bridgeHistory[i].ghCommentId===c.id)return;
+          bridgeHistory.push({
+            id:uid(),from:"gunko",
+            at:Date.parse(c.created_at)||Date.now(),
+            text:(body.slice(m[0].length).trim()||"(resposta vazia)").slice(0,20000),
+            status:"recebida",ghCommentId:c.id,replyTo:res.entry.id
+          });
+          res.entry.status="respondida";
+          fresh++;
+        });
+      });
+      bridgeHistory.sort(function(a,b){return (a.at||0)-(b.at||0);});
+      persistBridge();renderBridgeHistory();
+      if(fresh){
+        bridgeMailStatus("");
+        setFeedback("bridgeFeedback","ok","Resposta do Gunko chegou ✓ Tá aqui no histórico.");
+      }else if(manual||pending.some(function(e){return e.status==="aguardando";})){
+        bridgeMailStatus(pending.some(function(e){return e.status==="aguardando";})
+          ?"Ainda não achei tua issue no GitHub — se tu já tocou em “Submit new issue”, espera um pouco e toca em “Procurar resposta do Gunko”."
+          :"Caixa conferida agora: ainda sem resposta nova do Gunko.");
+      }else{
+        bridgeMailStatus("");
+      }
+      bridgeChecking=false;
+      return fresh>0;
+    })
+    .catch(function(){
+      bridgeChecking=false;
+      if(manual||pending.some(function(e){
+        return e.status==="aguardando"||e.status==="enviada";
+      }))bridgeMailStatus("Não consegui consultar o GitHub agora (internet ou limite da API pública). Tenta de novo daqui a pouco.");
+      return false;
+    });
+}
+/* plano B discreto: copiar/compartilhar a última mensagem */
+function shareBridgeFallback(entry){
   if(bridgeSending||!entry)return Promise.resolve(false);
   bridgeSending=true;
-  entry.status="aguardando";
-  persistBridge();renderBridgeHistory();
   setFeedback("bridgeFeedback","","");
   var done=function(){bridgeSending=false;};
   if(navigator.share){
     return navigator.share({title:"Mensagem pro Gunko",text:entry.final}).then(function(){
-      entry.status="enviada";
-      persistBridge();renderBridgeHistory();
-      setFeedback("bridgeFeedback","ok","Pronto ✓ Se tu escolheu o Muse, a mensagem chegou no Gunko.");
+      setFeedback("bridgeFeedback","ok","Compartilhado ✓ (plano B — pelo Enviar, a resposta do Gunko volta sozinha.)");
       done();return true;
     }).catch(function(err){
       if(err&&err.name==="AbortError"){
-        entry.status="cancelada";
-        persistBridge();renderBridgeHistory();
-        setFeedback("bridgeFeedback","err","Compartilhamento cancelado — nada saiu do aparelho. Toca em Enviar de novo quando quiser.");
+        setFeedback("bridgeFeedback","err","Compartilhamento cancelado — nada saiu do aparelho.");
         done();return false;
       }
       return finishBridgeCopy(entry).then(function(ok){done();return ok;});
@@ -5175,7 +5349,7 @@ function sendToGunko(raw,opts){
   bridgeHistory.push(entry);
   persistBridge();renderBridgeHistory();
   if(!opts.keepInput){$("bridgeInput").value="";bridgeAutoGrow();}
-  return shareBridgeEntry(entry);
+  return openBridgeIssue(entry);
 }
 function addGunkoReply(text){
   var clean=String(text||"").trim();
@@ -5202,7 +5376,7 @@ function pasteGunkoReply(){
       var clean=String(text||"").trim();
       if(clean&&clean!==lastFinal&&addGunkoReply(clean))return;
       showBridgePaste(clean===lastFinal
-        ?"Isso que tá copiado é a tua mensagem pro Gunko. Cola a resposta dele na caixa."
+        ?"Isso que tá copiado é a tua mensagem pro Gunko. A resposta dele aparece aqui sozinha — ou cola ela na caixa."
         :"Cola a resposta do Gunko na caixa.");
     }).catch(function(){
       showBridgePaste("O aparelho não deixou ler a área de transferência. Cola a resposta do Gunko na caixa.");
@@ -5227,6 +5401,7 @@ function openBridge(opts){
   openOverlay("bridgeOverlay");closeSidebar();
   var box=$("bridgeHistory");
   box.scrollTop=box.scrollHeight;
+  checkBridgeMailbox(false);
   setTimeout(function(){$("bridgeInput").focus();},80);
 }
 function handleBridgeCommand(text){
@@ -5485,7 +5660,7 @@ function buildTesterReport(proj,run,stat,initial,final){
   tests.forEach(function(t){lines.push("- "+t);});
   lines.push("","Limite honesto: é um teste automático básico dentro do Neo — ele não joga a fase inteira, "
     +"não testa som, login nem pagamento, e botão sem mudança visível pode ter efeito que o teste não enxerga. "
-    +"O código testado não saiu do aparelho; este relatório só chega no Gunko quando o João confirma no compartilhamento (ou cola o texto copiado).");
+    +"O código testado não saiu do aparelho; este relatório chega no Gunko quando o João confirma a issue na caixa de correio do GitHub (ou cola o texto copiado).");
   return {text:lines.join("\n"),errors:errors.length,warnings:warnings.length};
 }
 function closeTester(){
@@ -5628,6 +5803,16 @@ $("bridgeInput").addEventListener("keydown",function(ev){
   }
 });
 $("bridgePasteBtn").addEventListener("click",pasteGunkoReply);
+$("bridgeCheckBtn").addEventListener("click",function(){checkBridgeMailbox(true);});
+$("bridgeShareBtn").addEventListener("click",function(){
+  for(var i=bridgeHistory.length-1;i>=0;i--)
+    if(bridgeHistory[i].from!=="gunko"){shareBridgeFallback(bridgeHistory[i]);return;}
+  setFeedback("bridgeFeedback","err","Ainda não tem mensagem pro Gunko pra copiar/compartilhar.");
+});
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden&&$("bridgeOverlay").classList.contains("open"))
+    checkBridgeMailbox(false,true);
+});
 $("bridgePasteCancel").addEventListener("click",function(){
   $("bridgePaste").classList.remove("open");
   setFeedback("bridgeFeedback","","");
